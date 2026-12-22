@@ -1,0 +1,18 @@
+---
+interface Props {
+  questions: { q: string; a: string; link?: { href: string; text: string } }[];
+}
+const { questions } = Astro.props;
+---
+
+<section class="faq" id="preguntes" aria-label="Preguntes">
+  {questions.map((item) => (
+    <details name="faq">
+      <summary>{item.q}</summary>
+      <p>
+        {item.a}
+        {item.link && <a href={item.link.href} rel="noreferrer" target="_blank">{item.link.text}</a>}
+      </p>
+    </details>
+  ))}
+</section>

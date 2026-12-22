@@ -1,0 +1,67 @@
+---
+import Contact from "../components/Contact.astro";
+import Layout from "../layouts/Layout.astro";
+---
+
+<Layout
+  title="Contacte: expliqueu-nos el vostre projecte | Compila"
+  description="Expliqueu-nos què necessiteu en tres passos o escriviu a info@compila.cat. Us respondrà un dels enginyers de Compila."
+  trail={[{ name: "Contacte", href: "/contacte/" }]}
+>
+  <Contact heading="h1" />
+</Layout>
+
+<script>
+  // El mateix símbol en 3D que tanca la portada.
+  const section = document.querySelector<HTMLElement>(".contact")!;
+  const start = async () => {
+    if (!document.createElement("canvas").getContext("webgl2")) return;
+    const { createScene } = await import("../scripts/scene");
+    const view = document.createElement("canvas");
+    view.className = "gl";
+    view.setAttribute("aria-hidden", "true");
+    document.body.prepend(view);
+    const scene = await createScene(view);
+    const root = document.documentElement;
+    const lift = () => {
+      const { bottom } = section.getBoundingClientRect();
+      view.style.visibility = bottom > 0 ? "" : "hidden";
+      view.style.transform = `translate3d(0, ${Math.min(0, bottom - innerHeight)}px, 0)`;
+    };
+    view.addEventListener("webglcontextlost", () => root.classList.remove("has-gl"));
+
+    if (matchMedia("(prefers-reduced-motion: reduce)").matches) {
+      const paint = () => {
+        lift();
+        scene.render(4, 0, 0, 1, true);
+      };
+      paint();
+      root.classList.add("has-gl");
+      addEventListener("scroll", lift, { passive: true });
+      addEventListener("resize", paint);
+      return;
+    }
+
+    addEventListener(
+      "pointermove",
+      (event) => {
+        if (event.pointerType === "touch") return;
+        scene.pointer.x = (event.clientX / innerWidth) * 2 - 1;
+        scene.pointer.y = (event.clientY / innerHeight) * 2 - 1;
+      },
+      { passive: true },
+    );
+    const began = performance.now();
+    let last = began;
+    const frame = (now: number) => {
+      requestAnimationFrame(frame);
+      const delta = Math.min(0.05, Math.max(0, now - last) / 1000);
+      last = now;
+      lift();
+      scene.render(4 + (now - began) / 1000, delta, 0, 1);
+    };
+    frame(began);
+    root.classList.add("has-gl");
+  };
+  start().catch(() => document.documentElement.classList.remove("has-gl"));
+</script>

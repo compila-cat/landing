@@ -1,0 +1,33 @@
+---
+import { Image } from "astro:assets";
+import Cta from "../components/Cta.astro";
+import Placeholder from "../components/Placeholder.astro";
+import PageHero from "../components/PageHero.astro";
+import { hasExamples, projects } from "../data/portfoli";
+import Layout from "../layouts/Layout.astro";
+---
+
+<Layout
+  title="Portfoli de webs i aplicacions a mida | Compila"
+  description="Projectes de Compila: webs i aplicacions a mida, amb el que hem fet a cadascun i, quan es pot, el codi."
+  trail={[{ name: "Portfoli", href: "/portfoli/" }]}
+  noindex={hasExamples}
+>
+  <PageHero title="El que hem fet." lead="Webs i aplicacions a mida, explicades sense embuts." short />
+  <section class="projects" aria-label="Projectes">
+    {projects.map((project, index) => (
+      <article>
+        {project.image
+          ? <Image src={project.image} alt={project.alt ?? ""} widths={[640, 1024, 1600]} sizes="(max-width: 860px) 100vw, 62vw" loading={index ? "lazy" : "eager"} />
+          : <Placeholder index={index} />}
+        <div>
+          <p>{project.kind}</p>
+          <h2>{project.name}</h2>
+          <p>{project.text}</p>
+          {project.link && <a href={project.link.href} rel="noreferrer" target="_blank">{project.link.text}</a>}
+        </div>
+      </article>
+    ))}
+  </section>
+  <Cta />
+</Layout>

@@ -1,0 +1,160 @@
+---
+const needs = [
+  "Una pàgina web",
+  "Una aplicació interna",
+  "Connectar programes",
+  "Revisar una aplicació",
+  "Encara no ho sabem",
+];
+---
+
+<form class="brief" action="mailto:info@compila.cat" method="post" enctype="text/plain">
+  <div class="brief-steps">
+    <fieldset data-step>
+      <legend tabindex="-1">Què necessiteu?</legend>
+      <div class="choices">
+        {needs.map((need) => (
+          <label class="choice">
+            <input type="radio" name="necessitat" value={need} />
+            <span>{need}</span>
+          </label>
+        ))}
+      </div>
+    </fieldset>
+
+    <fieldset data-step>
+      <legend tabindex="-1">Com ho feu ara?</legend>
+      <label class="field">
+        <span>Expliqueu-ho com ho faríeu a algú que entra nou a l’equip.</span>
+        <textarea name="situacio" rows="5"></textarea>
+      </label>
+    </fieldset>
+
+    <fieldset data-step>
+      <legend tabindex="-1">Qui sou?</legend>
+      <label class="field">
+        <span>El vostre nom</span>
+        <input type="text" name="nom" autocomplete="name" />
+      </label>
+      <label class="field">
+        <span>Empresa o entitat</span>
+        <input type="text" name="empresa" autocomplete="organization" />
+      </label>
+    </fieldset>
+
+    <div class="brief-actions">
+      <button class="button" type="submit" data-submit>Obre el correu</button>
+      <button class="button button-quiet" type="button" data-back hidden>Torna enrere</button>
+      <button class="button button-quiet" type="button" data-copy hidden>Copia el text</button>
+    </div>
+    <p class="brief-status" role="status" data-status></p>
+  </div>
+
+  <aside class="summary" data-summary hidden aria-label="Resum del que heu escrit">
+    <p class="summary-count" data-count></p>
+    <dl>
+      <div><dt>Necessitat</dt><dd data-out="necessitat"></dd></div>
+      <div><dt>Situació</dt><dd data-out="situacio"></dd></div>
+      <div><dt>Nom</dt><dd data-out="nom"></dd></div>
+      <div><dt>Empresa</dt><dd data-out="empresa"></dd></div>
+    </dl>
+    <p class="summary-note">
+      Aquesta pàgina no envia res. El missatge surt del vostre correu quan vosaltres vulgueu.
+    </p>
+  </aside>
+</form>
+
+<script>
+  const EMAIL = "info@compila.cat";
+  const STORAGE_KEY = "compila-brief";
+  const FIELDS = ["necessitat", "situacio", "nom", "empresa"] as const;
+
+  const form = document.querySelector<HTMLFormElement>(".brief");
+
+  if (form) {
+    const find = <T extends HTMLElement>(selector: string) => form.querySelector<T>(selector)!;
+    const steps = [...form.querySelectorAll<HTMLFieldSetElement>("[data-step]")];
+    const submit = find<HTMLButtonElement>("[data-submit]");
+    const back = find<HTMLButtonElement>("[data-back]");
+    const copy = find<HTMLButtonElement>("[data-copy]");
+    const status = find("[data-status]");
+    const last = steps.length - 1;
+    let current = 0;
+
+    const read = () => {
+      const data = new FormData(form);
+      return FIELDS.map((name) => [name, String(data.get(name) ?? "").trim()] as const);
+    };
+
+    const message = () => {
+      const values = Object.fromEntries(read());
+      return [
+        `Què necessitem: ${values.necessitat || "-"}`,
+        `Com ho fem ara: ${values.situacio || "-"}`,
+        `Nom: ${values.nom || "-"}`,
+        `Empresa o entitat: ${values.empresa || "-"}`,
+      ].join("\n\n");
+    };
+
+    const save = () => {
+      const values = read();
+      values.forEach(([name, value]) => {
+        find(`[data-out="${name}"]`).textContent = value || "Pendent";
+        find(`[data-out="${name}"]`).toggleAttribute("data-empty", !value);
+      });
+      // El navegador pot tenir l'emmagatzematge bloquejat; el formulari ha de funcionar igual.
+      try {
+        sessionStorage.setItem(STORAGE_KEY, JSON.stringify(Object.fromEntries(values)));
+      } catch {}
+    };
+
+    const restore = () => {
+      try {
+        const values = JSON.parse(sessionStorage.getItem(STORAGE_KEY) ?? "{}");
+        FIELDS.forEach((name) => {
+          const field = form.elements.namedItem(name);
+          if (values[name] && field && "value" in field) field.value = values[name];
+        });
+      } catch {}
+    };
+
+    const show = (index: number, moveFocus = true) => {
+      current = index;
+      steps.forEach((step, i) => (step.hidden = i !== index));
+      back.hidden = index === 0;
+      copy.hidden = index !== last;
+      submit.textContent = index === last ? "Obre el correu" : "Continua";
+      find("[data-count]").textContent = `Pas ${index + 1} de ${steps.length}`;
+      status.textContent = "";
+      if (moveFocus) steps[index].querySelector("legend")?.focus({ preventScroll: true });
+    };
+
+    form.addEventListener("submit", (event) => {
+      event.preventDefault();
+      if (current < last) return show(current + 1);
+
+      const need = read()[0][1];
+      const subject = need ? `Projecte: ${need}` : "Projecte nou";
+      window.location.href = `mailto:${EMAIL}?subject=${encodeURIComponent(subject)}&body=${encodeURIComponent(message())}`;
+      status.textContent = `Si no se us ha obert el correu, copieu el text i envieu-lo a ${EMAIL}.`;
+    });
+
+    back.addEventListener("click", () => show(current - 1));
+
+    copy.addEventListener("click", async () => {
+      try {
+        await navigator.clipboard.writeText(message());
+        status.textContent = `Text copiat. Envieu-lo a ${EMAIL}.`;
+      } catch {
+        status.textContent = `No s’ha pogut copiar. Escriviu-nos a ${EMAIL}.`;
+      }
+    });
+
+    form.addEventListener("input", save);
+
+    restore();
+    save();
+    find("[data-summary]").hidden = false;
+    show(0, false);
+  }
+</script>

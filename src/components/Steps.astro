@@ -1,0 +1,28 @@
+---
+const steps = [
+  {
+    name: "Mirem com ho feu ara",
+    text: "I us diem si cal fer res a mida. De vegades n’hi ha prou amb una eina que ja existeix.",
+  },
+  {
+    name: "Us donem un pressupost",
+    text: "Abans de construir res, amb les prioritats clares i les decisions tècniques explicades.",
+  },
+  {
+    name: "Fem la primera versió",
+    text: "Petita i útil. La resta s’afegeix quan l’hàgiu fet servir i sapigueu què us falta.",
+  },
+];
+---
+
+<section class="steps" id="com" aria-labelledby="steps-title">
+  <h2 id="steps-title" class="big" data-rise>Assequible vol dir començar petit.</h2>
+  <ol role="list">
+    {steps.map((step) => (
+      <li>
+        <h3>{step.name}</h3>
+        <p>{step.text}</p>
+      </li>
+    ))}
+  </ol>
+</section>

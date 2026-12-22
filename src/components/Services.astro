@@ -1,0 +1,24 @@
+---
+import { services, serviceUrl } from "../data/serveis";
+
+interface Props {
+  /** Servei que no s'ha de llistar, perquè ja n'és la pàgina. */
+  except?: string;
+  title?: string;
+}
+const { except, title } = Astro.props;
+---
+
+<section class="services" aria-label={title ?? "Serveis"}>
+  {title && <h2 class="big" data-rise>{title}</h2>}
+  <ul role="list">
+    {services.filter((service) => service.slug !== except).map((service) => (
+      <li>
+        <a href={serviceUrl(service)}>
+          <strong>{service.name}</strong>
+          <span>{service.text}</span>
+        </a>
+      </li>
+    ))}
+  </ul>
+</section>

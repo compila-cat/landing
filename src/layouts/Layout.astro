@@ -1,0 +1,145 @@
+---
+import Header from "../components/Header.astro";
+import { services, serviceUrl } from "../data/serveis";
+import "../styles/global.css";
+
+interface Props {
+  title: string;
+  description: string;
+  /** Ruta de pàgines anteriors, per a les dades estructurades. */
+  trail?: { name: string; href: string }[];
+  schema?: Record<string, unknown>[];
+  noindex?: boolean;
+}
+const { title, description, trail = [], schema = [], noindex = false } = Astro.props;
+
+const absolute = (path: string) => new URL(path, Astro.site).href;
+const canonical = absolute(Astro.url.pathname.replace(/\/?$/, "/"));
+const ogImage = absolute("/brand/v10/social/og.png");
+const organization = { "@id": absolute("/#organization") };
+
+const graph = [
+  {
+    "@type": "Organization",
+    ...organization,
+    name: "Compila",
+    legalName: "Compila, Solucions Tecnològiques SL",
+    url: absolute("/"),
+    logo: absolute("/brand/v10/icons/icona-512.png"),
+    email: "info@compila.cat",
+    sameAs: ["https://github.com/compila-cat", "https://www.linkedin.com/company/compila-cat/"],
+  },
+  { "@type": "WebSite", "@id": absolute("/#website"), name: "Compila", url: absolute("/"), inLanguage: "ca", publisher: organization },
+  { "@type": "WebPage", "@id": canonical, url: canonical, name: title, description, inLanguage: "ca", isPartOf: { "@id": absolute("/#website") } },
+  ...(trail.length
+    ? [
+        {
+          "@type": "BreadcrumbList",
+          itemListElement: [{ name: "Inici", href: "/" }, ...trail].map((step, index) => ({
+            "@type": "ListItem",
+            position: index + 1,
+            name: step.name,
+            item: absolute(step.href),
+          })),
+        },
+      ]
+    : []),
+  ...schema,
+];
+const json = JSON.stringify({ "@context": "https://schema.org", "@graph": graph }).replace(/</g, "\\u003c");
+---
+
+<!doctype html>
+<html lang="ca">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>{title}</title>
+    <meta name="description" content={description} />
+    <meta name="theme-color" content="#151618" />
+    {noindex ? <meta name="robots" content="noindex" /> : <link rel="canonical" href={canonical} />}
+    <link rel="icon" href="/favicon.ico" sizes="any" />
+    <link rel="icon" href="/brand/v10/svg/compila-icon-tinta.svg" type="image/svg+xml" />
+    <link rel="apple-touch-icon" href="/brand/v10/icons/icona-180.png" />
+    <link rel="preload" href="/brand/v10/fonts/PlusJakartaSans.woff2" as="font" type="font/woff2" crossorigin />
+    <meta property="og:type" content="website" />
+    <meta property="og:locale" content="ca_ES" />
+    <meta property="og:url" content={canonical} />
+    <meta property="og:site_name" content="Compila" />
+    <meta property="og:title" content={title} />
+    <meta property="og:description" content={description} />
+    <meta property="og:image" content={ogImage} />
+    <meta property="og:image:width" content="1200" />
+    <meta property="og:image:height" content="630" />
+    <meta name="twitter:card" content="summary_large_image" />
+    <script is:inline type="application/ld+json" set:html={json} />
+    <slot name="head" />
+  </head>
+  <body>
+    <a class="skip-link" href="#contingut">Ves al contingut</a>
+    <Header />
+    <main id="contingut"><slot /></main>
+
+    <footer class="site-footer">
+      <div class="wrap footer-row">
+        <nav aria-label="Serveis">
+          <ul role="list">
+            {services.map((service) => <li><a href={serviceUrl(service)}>{service.name}</a></li>)}
+          </ul>
+        </nav>
+        <ul role="list">
+          <li><a href="/portfoli/">Portfoli</a></li>
+          <li><a href="/equip/">Equip</a></li>
+          <li><a href="/contacte/">Contacte</a></li>
+        </ul>
+        <ul role="list">
+          <li><a href="mailto:info@compila.cat">info@compila.cat</a></li>
+          <li><a href="https://github.com/compila-cat" rel="noreferrer" target="_blank">GitHub</a></li>
+          <li><a href="https://www.linkedin.com/company/compila-cat/" rel="noreferrer" target="_blank">LinkedIn</a></li>
+        </ul>
+        <p>Compila, Solucions Tecnològiques SL</p>
+      </div>
+    </footer>
+
+    <script>
+      // Un enllaç cap al formulari pot portar la necessitat ja triada.
+      document.querySelectorAll<HTMLAnchorElement>("a[data-need]").forEach((link) =>
+        link.addEventListener("click", () => {
+          try {
+            const values = JSON.parse(sessionStorage.getItem("compila-brief") ?? "{}");
+            sessionStorage.setItem("compila-brief", JSON.stringify({ ...values, necessitat: link.dataset.need }));
+          } catch {}
+        }),
+      );
+
+      // Els titulars entren paraula a paraula quan arriben a la pantalla.
+      if (matchMedia("(prefers-reduced-motion: no-preference)").matches) {
+        const observer = new IntersectionObserver(
+          (entries) =>
+            entries.forEach((entry) => {
+              if (!entry.isIntersecting) return;
+              entry.target.classList.add("is-in");
+              observer.unobserve(entry.target);
+            }),
+          { rootMargin: "0px 0px -12% 0px" },
+        );
+        document.querySelectorAll<HTMLElement>("[data-rise]").forEach((title) => {
+          const words = title.textContent!.trim().split(/\s+/);
+          title.replaceChildren(
+            ...words.flatMap((word, index) => {
+              const mask = document.createElement("span");
+              const inner = document.createElement("span");
+              mask.className = "word";
+              inner.textContent = word;
+              inner.style.transitionDelay = `${index * 55}ms`;
+              mask.append(inner);
+              return [mask, " "];
+            }),
+          );
+          title.classList.add("will-rise");
+          observer.observe(title);
+        });
+      }
+    </script>
+  </body>
+</html>

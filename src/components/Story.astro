@@ -1,0 +1,119 @@
+<section class="story" data-story aria-labelledby="hero-title">
+  <div class="story-stage">
+    <div class="veil"></div>
+    <div class="story-hero" data-beat="-1 0.04 0.13">
+      <h1 id="hero-title"><span>El programari a mida</span> <span>pot ser assequible.</span></h1>
+      <p>Webs, eines internes i integracions.</p>
+    </div>
+    <div class="beat beat-low" data-beat="0.16 0.4 0.45">
+      <p>No ho necessiteu tot.</p>
+    </div>
+    <div class="beat beat-low" data-beat="0.45 0.62 0.68">
+      <p>Només això.</p>
+    </div>
+    <div class="beat beat-end" data-beat="0.72 2 3">
+      <p>Us ho fem a mida.</p>
+      <p>Així pot ser assequible.</p>
+    </div>
+  </div>
+</section>
+
+<script>
+  const root = document.documentElement;
+  const story = document.querySelector<HTMLElement>("[data-story]")!;
+  const contact = document.querySelector<HTMLElement>("#contacte")!;
+  const beats = [...story.querySelectorAll<HTMLElement>("[data-beat]")].map((element) => ({
+    element,
+    range: element.dataset.beat!.split(" ").map(Number),
+  }));
+  const reduced = matchMedia("(prefers-reduced-motion: reduce)");
+  const clamp = (value: number) => Math.min(1, Math.max(0, value));
+
+  new IntersectionObserver(([entry]) => root.classList.toggle("on-story", entry.isIntersecting), {
+    rootMargin: "0px 0px -99% 0px",
+  }).observe(story);
+
+  const start = async () => {
+    if (!document.createElement("canvas").getContext("webgl2")) return;
+    const view = document.createElement("canvas");
+    view.className = "gl";
+    view.setAttribute("aria-hidden", "true");
+    // Dins la història, l'escena és part de la secció: es mou amb el text, no per sobre.
+    const home = reduced.matches ? story.querySelector(".story-hero")! : story.querySelector(".story-stage")!;
+    const place = (inStory: boolean) => {
+      const host = inStory ? home : document.body;
+      if (view.parentElement !== host) host.prepend(view);
+    };
+    place(contact.getBoundingClientRect().top > innerHeight);
+
+    const { createScene } = await import("../scripts/scene");
+    const scene = await createScene(view);
+    view.addEventListener("webglcontextlost", () => root.classList.remove("has-gl", "is-moving"));
+    // Comença al mateix instant que la imatge fixa, perquè el relleu no es noti.
+    scene.render(4, 0, 0, null, true);
+    root.classList.add("has-gl");
+
+    addEventListener(
+      "pointermove",
+      (event) => {
+        if (event.pointerType === "touch") return;
+        scene.pointer.x = (event.clientX / innerWidth) * 2 - 1;
+        scene.pointer.y = (event.clientY / innerHeight) * 2 - 1;
+      },
+      { passive: true },
+    );
+
+    const measure = () => {
+      const box = story.getBoundingClientRect();
+      const end = contact.getBoundingClientRect();
+      return {
+        inStory: box.bottom > 0,
+        inContact: end.top < innerHeight && end.bottom > 0,
+        progress: clamp(-box.top / Math.max(1, box.height - innerHeight)),
+        leaving: Math.min(0, end.bottom - innerHeight),
+        finale: clamp((innerHeight - end.top) / (innerHeight * 0.9)),
+      };
+    };
+
+    if (reduced.matches) {
+      const paint = () => {
+        const { inStory, inContact } = measure();
+        place(inStory);
+        if (inStory || inContact) scene.render(4, 0, 0, inContact && !inStory ? 1 : null, true);
+      };
+      paint();
+      addEventListener("scroll", paint, { passive: true });
+      addEventListener("resize", paint);
+      return;
+    }
+
+    const began = performance.now();
+    let last = began;
+    const frame = (now: number) => {
+      requestAnimationFrame(frame);
+      const delta = Math.min(0.05, (now - last) / 1000);
+      last = now;
+      const { inStory, inContact, progress, finale, leaving } = measure();
+      place(inStory);
+      view.style.visibility = inStory || inContact ? "" : "hidden";
+      if (!inStory && !inContact) return;
+      // Al final, el símbol marxa amb la secció de contacte.
+      view.style.transform = inStory ? "" : `translate3d(0, ${leaving}px, 0)`;
+      scene.render(4 + (now - began) / 1000, delta, progress, inStory ? null : finale);
+      if (!inStory) return;
+      const p = scene.progress;
+      root.classList.toggle("is-light", p > 0.715);
+      // Quan la història ja marxa, la capçalera torna a ser opaca.
+      root.classList.toggle("is-leaving", p > 0.715 && story.getBoundingClientRect().bottom < innerHeight * 0.32);
+      beats.forEach(({ element, range: [from, hold, to] }) => {
+        const enter = from < 0 ? 1 : clamp((p - from) / 0.06);
+        const leave = clamp((p - hold) / (to - hold));
+        element.style.opacity = String(enter * (1 - leave));
+        element.style.transform = `translate3d(0, ${(1 - enter) * 60 - leave * 90}px, 0)`;
+        element.style.visibility = enter * (1 - leave) > 0.01 ? "visible" : "hidden";
+      });
+    };
+    requestAnimationFrame(frame);
+  };
+  start().catch(() => root.classList.remove("has-gl", "is-moving"));
+</script>

@@ -1,0 +1,28 @@
+---
+interface Props {
+  title: string;
+  lead: string;
+  tiles?: string[];
+  trail?: { name: string; href: string }[];
+  short?: boolean;
+}
+const { title, lead, tiles, trail, short } = Astro.props;
+---
+
+<section class:list={["page-hero", { "has-tiles": tiles, "is-short": short }]}>
+  <div class="page-hero-text">
+    {trail && (
+      <nav class="trail" aria-label="Ruta">
+        {trail.map((step) => <a href={step.href}>{step.name}</a>)}
+      </nav>
+    )}
+    <h1 data-rise>{title}</h1>
+    <p>{lead}</p>
+  </div>
+  {tiles && (
+    <ul class="tiles" role="presentation" aria-hidden="true">
+      {tiles.map((tile, index) => <li style={`--i:${index}`}><span>{tile}</span></li>)}
+    </ul>
+  )}
+  <slot />
+</section>

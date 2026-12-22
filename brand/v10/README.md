@@ -1,6 +1,6 @@
 # Compila · Identitat visual 10
 
-Els [recursos web](../../public/brand/v10/) es poden servir des de `/brand/v10/`. La pàgina actual continua fent servir els fitxers anteriors.
+Els [recursos web](../../public/brand/v10/) es poden servir des de `/brand/v10/`. La pàgina d’inici fa servir aquesta identitat.
 
 ![Signatura principal](../../public/brand/v10/svg/compila-full-tinta.svg)
 
@@ -10,7 +10,7 @@ Els [recursos web](../../public/brand/v10/) es poden servir des de `/brand/v10/`
 - `tinta` per a fons clars i `marfil` per a fons foscos. `mono` i `blanc` són versions a una tinta. El nom sol es distribueix en tinta i marfil.
 - Amplada mínima orientativa de 120 px per al conjunt i 16 px per al símbol. Deixeu dos gruixos de traç de marge de protecció.
 - [Icones](../../public/brand/v10/icons/) de 16, 24, 32, 48, 180 i 512 px i favicon ICO amb quatre mides.
-- [Xarxes](../../public/brand/v10/social/) amb l’avatar quadrat de 1000 px i la publicació de 1080 px en SVG i PNG. El [motiu d’arcs](../../public/brand/v10/svg/arcs.svg) té fons transparent.
+- [Xarxes](../../public/brand/v10/social/) amb l’avatar quadrat de 1000 px i la publicació de 1080 px en SVG i PNG, i la imatge per compartir la web (`og.png`, 1200 × 630 px). El [motiu d’arcs](../../public/brand/v10/svg/arcs.svg) té fons transparent.
 
 ## Imatges
 

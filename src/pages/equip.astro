@@ -1,0 +1,60 @@
+---
+import { Image } from "astro:assets";
+import proximitat from "../../brand/v10/visuals/proximitat.png";
+import Cta from "../components/Cta.astro";
+import Placeholder from "../components/Placeholder.astro";
+import { hasExamples, members } from "../data/equip";
+import Layout from "../layouts/Layout.astro";
+
+const ways = [
+  { name: "Sense intermediaris", text: "Parleu amb els enginyers que faran el vostre projecte, des del primer dia." },
+  { name: "En paraules normals", text: "Us expliquem les decisions tècniques i què vol dir cadascuna per a vosaltres." },
+  { name: "També us direm que no", text: "Si una eina que ja existeix us resol el problema, us la recomanarem." },
+];
+---
+
+<Layout
+  title="Equip d’enginyers de programari | Compila"
+  description="A Compila parleu directament amb els enginyers que fan el vostre projecte, des de la primera conversa fins al manteniment."
+  trail={[{ name: "Equip", href: "/equip/" }]}
+  noindex={hasExamples}
+>
+  <section class="photo-hero">
+    <Image src={proximitat} alt="" widths={[640, 960, 1536]} sizes="(max-width: 860px) 160vw, 100vw" loading="eager" fetchpriority="high" />
+    <div>
+      <h1 data-rise>Parleu amb qui ho fa.</h1>
+      <p>Som un equip d’enginyers. Qui us escolta el primer dia és qui després escriu el codi.</p>
+    </div>
+  </section>
+
+  {members.length > 0 && (
+    <section class="members" aria-label="Persones">
+      <ul role="list">
+        {members.map((member, index) => (
+          <li>
+            {member.photo
+              ? <Image src={member.photo} alt={member.name} widths={[400, 800]} sizes="(max-width: 860px) 100vw, 30vw" />
+              : <Placeholder index={index} />}
+            <h2>{member.name}</h2>
+            <p>{member.role}</p>
+            {member.text && <p>{member.text}</p>}
+            {member.link && <a href={member.link} rel="noreferrer" target="_blank">LinkedIn</a>}
+          </li>
+        ))}
+      </ul>
+    </section>
+  )}
+
+  <section class="includes" aria-labelledby="ways-title">
+    <h2 id="ways-title" class="big" data-rise>Com treballem amb vosaltres</h2>
+    <ul role="list">
+      {ways.map((way) => (
+        <li>
+          <h3>{way.name}</h3>
+          <p>{way.text}</p>
+        </li>
+      ))}
+    </ul>
+  </section>
+  <Cta />
+</Layout>

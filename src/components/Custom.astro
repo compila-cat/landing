@@ -1,0 +1,15 @@
+---
+const points = [
+  "Només les funcions que feu servir",
+  "Pagueu el que es construeix",
+  "Hi afegim funcions quan us calguin",
+  "Us respon qui l’ha fet",
+];
+---
+
+<section class="custom" id="a-mida" aria-labelledby="custom-title">
+  <h2 id="custom-title" class="big" data-rise>Fet per a com treballeu.</h2>
+  <ul role="list">
+    {points.map((point) => <li>{point}</li>)}
+  </ul>
+</section>

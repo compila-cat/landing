@@ -1,0 +1,50 @@
+---
+import Cta from "../../components/Cta.astro";
+import PageHero from "../../components/PageHero.astro";
+import Questions from "../../components/Questions.astro";
+import Services from "../../components/Services.astro";
+import { services, serviceUrl, type Service } from "../../data/serveis";
+import Layout from "../../layouts/Layout.astro";
+
+export function getStaticPaths() {
+  return services.map((service) => ({ params: { slug: service.slug }, props: { service } }));
+}
+
+const { service } = Astro.props as { service: Service };
+const parent = { name: "Serveis", href: "/serveis/" };
+const url = new URL(serviceUrl(service), Astro.site).href;
+---
+
+<Layout
+  title={service.title}
+  description={service.description}
+  trail={[parent, { name: service.name, href: serviceUrl(service) }]}
+  schema={[
+    {
+      "@type": "Service",
+      "@id": `${url}#service`,
+      url,
+      name: service.heading.replace(/\.$/, ""),
+      description: service.description,
+      provider: { "@id": new URL("/#organization", Astro.site).href },
+    },
+  ]}
+>
+  <PageHero title={service.heading} lead={service.lead} tiles={service.tiles} trail={[parent]} />
+
+  <section class="includes" aria-labelledby="includes-title">
+    <h2 id="includes-title" class="big" data-rise>Què hi fem</h2>
+    <ul role="list">
+      {service.items.map((item) => (
+        <li>
+          <h3>{item.name}</h3>
+          <p>{item.text}</p>
+        </li>
+      ))}
+    </ul>
+  </section>
+
+  <Questions questions={service.questions} />
+  <Cta need={service.need} />
+  <Services except={service.slug} title="També fem" />
+</Layout>

@@ -1,0 +1,13 @@
+---
+interface Props {
+  index: number;
+}
+const { index } = Astro.props;
+---
+
+<div class="placeholder" data-tone={index % 3} aria-hidden="true">
+  <svg viewBox="0 0 80 80" fill="none" stroke-width="9" stroke-linecap="round">
+    <path stroke="currentColor" d="M9.25989 48.60505 A26 26 0 0 1 51.91716 19.28752" />
+    <path stroke="var(--second)" d="M67.91716 60.71248 A26 26 0 0 1 25.25989 31.39495" />
+  </svg>
+</div>

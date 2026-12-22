@@ -1,0 +1,44 @@
+---
+import Logo from "./Logo.astro";
+
+const links = [
+  { href: "/serveis/", text: "Serveis" },
+  { href: "/portfoli/", text: "Portfoli" },
+  { href: "/equip/", text: "Equip" },
+];
+const contact = { href: "/contacte/", text: "Contacte" };
+const path = Astro.url.pathname.replace(/\/?$/, "/");
+const current = (href: string) => (path === href ? "page" : path.startsWith(href) ? "true" : undefined);
+---
+
+<header class="site-header">
+  <div class="wrap header-row">
+    <a class="logo" href="/" aria-label="Compila, inici"><Logo /></a>
+    <nav class="nav" aria-label="Principal">
+      <ul role="list">
+        {links.map((link) => <li><a href={link.href} aria-current={current(link.href)}>{link.text}</a></li>)}
+      </ul>
+    </nav>
+    <a class="button button-small header-contact" href={contact.href} aria-current={current(contact.href)}>{contact.text}</a>
+    <details class="menu">
+      <summary>Menú</summary>
+      <nav aria-label="Menú">
+        <ul role="list">
+          {[...links, contact].map((link) => <li><a href={link.href} aria-current={current(link.href)}>{link.text}</a></li>)}
+        </ul>
+      </nav>
+    </details>
+  </div>
+</header>
+
+<script>
+  const menu = document.querySelector<HTMLDetailsElement>(".menu")!;
+  document.addEventListener("click", (event) => {
+    if (!menu.contains(event.target as Node)) menu.open = false;
+  });
+  document.addEventListener("keydown", (event) => {
+    if (event.key !== "Escape" || !menu.open) return;
+    menu.open = false;
+    menu.querySelector("summary")!.focus();
+  });
+</script>

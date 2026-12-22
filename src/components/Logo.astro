@@ -1,0 +1,66 @@
+<svg class="logo-mark" viewBox="0 0 345 80" fill="none" aria-hidden="true">
+  <g stroke-width="9" stroke-linecap="round">
+    <path class="logo-arc" style="transform-origin: 32px 36px" pathLength="1" stroke="currentColor" d="M9.25989 48.60505 A26 26 0 0 1 51.91716 19.28752" />
+    <path class="logo-arc" style="transform-origin: 48px 44px" pathLength="1" stroke="#FF573A" d="M67.91716 60.71248 A26 26 0 0 1 25.25989 31.39495" />
+  </g>
+  <g transform="translate(99 0)" stroke="currentColor" stroke-width="6.6">
+    <path d="M31.44443 50.30461 A15.4 15.4 0 1 1 31.44443 29.69539" />
+    <circle cx="58" cy="40" r="15.4" />
+    <path d="M85 58 V22 M85 35 C85 20.5 106.5 20.5 106.5 35 V58 M106.5 35 C106.5 20.5 128 20.5 128 35 V58" />
+    <path d="M140 72 V22" />
+    <circle cx="155.4" cy="40" r="15.4" />
+    <path d="M183 22 V58 M198 6 V58" />
+    <circle cx="225.6" cy="40" r="15.4" />
+    <path d="M241 22 V58" />
+    <circle cx="183" cy="11" r="4.35" fill="currentColor" stroke="none" />
+  </g>
+</svg>
+
+<script>
+  // Les dues C fan voltes senceres amb el desplaçament i s'aturen sempre a la posició exacta del logotip.
+  const logo = document.querySelector<HTMLElement>(".logo")!;
+  const [first, second] = logo.querySelectorAll<SVGElement>(".logo-arc");
+  if (matchMedia("(prefers-reduced-motion: no-preference)").matches) {
+    const TURN = 360;
+    const DEGREES_PER_PIXEL = 0.6;
+    let angle = 0;
+    let target = 0;
+    let last = 0;
+    let lastY = scrollY;
+    let running = false;
+    let idle = 0;
+    const step = (now: number) => {
+      const delta = Math.min(0.05, (now - last) / 1000);
+      last = now;
+      angle += (target - angle) * (1 - Math.exp(-5 * delta));
+      if (target % TURN === 0 && Math.abs(target - angle) < 0.3) {
+        running = false;
+        angle = target = 0;
+        first.style.transform = second.style.transform = "";
+        return;
+      }
+      first.style.transform = `rotate(${angle}deg)`;
+      second.style.transform = `rotate(${-angle}deg)`;
+      requestAnimationFrame(step);
+    };
+    const spin = (degrees: number) => {
+      // Un salt llarg no fa més de dues voltes seguides.
+      target = Math.max(angle - 2 * TURN, Math.min(angle + 2 * TURN, target + degrees));
+      clearTimeout(idle);
+      // En parar, acaba la volta en el mateix sentit.
+      idle = window.setTimeout(() => {
+        target = (degrees > 0 ? Math.ceil(target / TURN) : Math.floor(target / TURN)) * TURN;
+      }, 140);
+      if (running) return;
+      running = true;
+      last = performance.now();
+      requestAnimationFrame(step);
+    };
+    addEventListener("scroll", () => {
+      const moved = scrollY - lastY;
+      lastY = scrollY;
+      if (moved) spin(moved * DEGREES_PER_PIXEL);
+    }, { passive: true });
+    logo.addEventListener("pointerenter", () => spin(TURN));
+  }
+</script>

@@ -1,0 +1,18 @@
+---
+import Cta from "../../components/Cta.astro";
+import PageHero from "../../components/PageHero.astro";
+import Services from "../../components/Services.astro";
+import Steps from "../../components/Steps.astro";
+import Layout from "../../layouts/Layout.astro";
+---
+
+<Layout
+  title="Serveis de programari a mida per a empreses | Compila"
+  description="Pàgines web, aplicacions internes, integracions, revisió de prototips fets amb IA i manteniment. Programari a mida, començant petit."
+  trail={[{ name: "Serveis", href: "/serveis/" }]}
+>
+  <PageHero title="Programari a mida per a empreses." lead="Trieu per on voleu començar. Si no ho teniu clar, ho mirem junts." tiles={["A mida", "Webs", "Eines", "Dades", "IA", "Suport"]} />
+  <Services />
+  <Steps />
+  <Cta />
+</Layout>

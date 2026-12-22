@@ -1,0 +1,17 @@
+---
+import ContactForm from "./ContactForm.astro";
+
+interface Props {
+  heading?: "h1" | "h2";
+}
+const { heading: Heading = "h2" } = Astro.props;
+---
+
+<section class="contact" id="contacte" aria-labelledby="contact-title">
+  <div class="wrap">
+    <div class="contact-head">
+      <Heading id="contact-title" class="big" data-rise>En parlem?</Heading>
+    </div>
+    <ContactForm />
+  </div>
+</section>
