@@ -1,507 +1,105 @@
 ---
-import { adreca, github, linkedin, raoSocial } from "../data/contacte";
+import { Picture } from "astro:assets";
+import targetes from "../../brand/v10/visuals/targetes.png";
+import Bloc from "../components/Bloc.astro";
+import { adreca, github, linkedin } from "../data/contacte";
 import { productes } from "../data/productes";
 import { serveis } from "../data/serveis";
 import Base from "../layouts/Base.astro";
 
-// Els únics valors que s'accepten a ?servei=. El nom surt d'aquí, mai de l'adreça.
-const temes = Object.fromEntries([
-  ...productes.map((p) => [p.slug, { nom: p.nom, demana: [] as string[] }]),
-  ...serveis.map((s) => [s.slug, { nom: s.curt, demana: s.demana }]),
-]);
+const correu = (assumpte: string) => `mailto:${adreca}?subject=${encodeURIComponent(assumpte)}`;
+const temes = [
+  ...productes.map((p) => ({ slug: p.slug, nom: p.nom })),
+  ...serveis.map((s) => ({ slug: s.slug, nom: s.curt })),
+].map(({ slug, nom }) => ({ slug, href: correu(`Consulta sobre ${nom}`) }));
 ---
 
 <Base
-  titol="Contacte: explica’ns el teu cas | Compila"
-  descripcio="Explica’ns què et fa perdre temps, què vols posar en marxa o quina decisió tens pendent. Escriu-nos des del formulari i et llegirà qui programa."
+  titol="Contacte: escriu-nos | Compila"
+  descripcio="Escriu-nos a info@compila.cat i explica’ns què vols posar en marxa o què et fa perdre temps. Et respondrà algú que programa."
 >
-  <div class="parla">
-    <div class="parla-text">
-      <h1>Explica’ns-ho com ho explicaries a un company.</h1>
+  <div class="contacte">
+    <div class="obertura">
+      <h1>En <em>parlem?</em></h1>
       <p class="entrada">
-        Què et fa perdre temps, què vols posar en marxa o quina decisió tens pendent.
-        <span class="extra">Ho llegirà algú que programa.</span>
+        Explica’ns què vols posar en marxa o què et fa perdre temps. Amb un exemple en tenim prou per començar.
       </p>
-      <p class="petita">
-        No ens enviïs contrasenyes ni dades de clients.
-        <span class="extra">Si ens calen, trobarem una manera segura de passar-les.</span>
-      </p>
+      <a class="correu" href={correu("Consulta sobre un projecte")} data-temes={JSON.stringify(temes)}>
+        {adreca}<span aria-hidden="true">↗</span>
+      </a>
     </div>
-
-    <div class="parla-form">
-      <div class="sense-js">
-        <p><strong>El formulari necessita JavaScript.</strong></p>
-        <p>Si no el pots activar, la nostra adreça és {adreca}.</p>
-      </div>
-
-      <!-- El botó neix desactivat: sense l'script no es pot enviar res enlloc. -->
-      <form
-        class="formulari nomes-js"
-        method="post"
-        aria-label="Formulari de contacte"
-        tabindex="-1"
-        novalidate
-        data-formulari
-        data-temes={JSON.stringify(temes)}
-      >
-        <div class="tema" data-tema hidden>
-          <p>Sobre: <strong data-tema-nom></strong></p>
-          <button type="button" data-tema-treu>Treu-ho<span class="sr"> del missatge</span></button>
-        </div>
-
-        <div class="camp">
-          <label for="nom">Nom</label>
-          <input id="nom" name="nom" type="text" autocomplete="name" required aria-describedby="nom-error" />
-          <p class="error" id="nom-error"></p>
-        </div>
-
-        <div class="camp">
-          <label for="email">Correu electrònic</label>
-          <input
-            id="email"
-            name="email"
-            type="email"
-            autocomplete="email"
-            autocapitalize="none"
-            spellcheck="false"
-            required
-            aria-describedby="email-error"
-          />
-          <p class="error" id="email-error"></p>
-        </div>
-
-        <div class="camp">
-          <label for="missatge">Missatge</label>
-          <textarea
-            id="missatge"
-            name="missatge"
-            rows="4"
-            required
-            aria-describedby="missatge-ajuda missatge-error"></textarea>
-          <p class="ajuda" id="missatge-ajuda" data-ajuda></p>
-          <p class="error" id="missatge-error"></p>
-        </div>
-
-        <!-- Parany per a robots: una persona no el veu i ha d'arribar buit. -->
-        <div class="parany" aria-hidden="true">
-          <label for="web">No omplis aquest camp</label>
-          <input id="web" name="web" type="text" tabindex="-1" autocomplete="off" />
-        </div>
-
-        <p class="error general" role="alert" data-error-general></p>
-        <div class="enviar">
-          <button class="boto" type="submit" autocomplete="off" disabled data-envia>
-            Envia el missatge
-          </button>
-        </div>
-        <p class="sr" role="status" data-estat></p>
-        <p class="ajuda">Farem servir les teves dades per respondre’t. Responsable: {raoSocial}.</p>
-      </form>
-
-      <div class="rebut" data-rebut hidden>
-        <h2 tabindex="-1" data-rebut-titol>Ja ho tenim.</h2>
-        <p>Gràcies, hem rebut el teu missatge. Et respondrem a <strong data-rebut-email></strong>.</p>
-      </div>
-    </div>
+    <Picture
+      src={targetes}
+      formats={["avif"]}
+      fallbackFormat="webp"
+      widths={[480, 800, 1200, 1536]}
+      sizes="(max-width: 760px) 100vw, 48vw"
+      loading="eager"
+      alt="Dues piles de targetes de Compila, una de color marfil i l’altra negra amb les vores vermelles."
+    />
   </div>
 
-  <section class="bloc">
-    <h2>Què passa després</h2>
-    <div class="bloc-cos">
-      <p>
-        Llegim el cas i et responem amb preguntes concretes o amb una proposta de conversa. Si veiem
-        que no som qui et pot ajudar, t’ho direm.
-      </p>
-      <p>També som a <a href={linkedin}>LinkedIn</a> i <a href={github}>GitHub</a>.</p>
-    </div>
-  </section>
+  <Bloc titol="Què passa després?">
+    <p>
+      Et respondrà algú que programa. Et farem preguntes concretes o et proposarem una conversa.
+      Si veiem que no som qui et pot ajudar, t’ho direm.
+    </p>
+    <p>També som a <a href={linkedin}>LinkedIn</a> i <a href={github}>GitHub</a>.</p>
+  </Bloc>
 </Base>
 
+<script>
+  const enllac = document.querySelector<HTMLAnchorElement>(".correu[data-temes]");
+  const servei = new URLSearchParams(location.search).get("servei");
+  if (servei && enllac?.dataset.temes) {
+    const temes: { slug: string; href: string }[] = JSON.parse(enllac.dataset.temes);
+    const tema = temes.find(({ slug }) => slug === servei);
+    if (tema) enllac.href = tema.href;
+  }
+</script>
+
 <style>
-  .parla {
+  .contacte {
     display: grid;
-    grid-template-columns: minmax(0, 1fr) 46vw;
+    grid-template-columns: 52fr 48fr;
   }
-  .parla [hidden] {
-    display: none;
-  }
-  .parla-text {
+  .obertura {
     align-self: center;
-    padding: 40px clamp(28px, 4vw, 88px) 56px var(--marge);
+    padding-block: clamp(48px, 6vw, 112px);
   }
-  .parla h1 {
-    font-size: clamp(2.3rem, 4.4vw, 5.4rem);
-  }
-  .parla .entrada {
-    margin-top: clamp(20px, 2.2vw, 36px);
-  }
-  .parla-text .petita {
-    max-width: 34rem;
-    margin-top: 20px;
-  }
-  .parla-form {
-    display: grid;
-    grid-template-columns: minmax(0, 1fr);
-    align-content: center;
-    min-width: 0;
-    min-height: min(68vh, 760px);
-    padding: clamp(32px, 3.4vw, 64px) var(--marge) clamp(32px, 3.4vw, 64px) clamp(28px, 4vw, 80px);
-    background: var(--nacar);
-  }
-
-  .formulari {
-    display: grid;
-    grid-template-columns: minmax(0, 1fr);
-    gap: 22px;
-  }
-  .formulari:focus {
-    outline: none;
-  }
-  .tema {
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
-    gap: 16px;
-    font-size: 1rem;
-    line-height: 1.35;
-  }
-  .tema button {
-    flex: none;
-    min-height: 44px;
-    padding: 0;
-    border: 0;
-    background: none;
-    font-weight: 600;
-    text-decoration: underline;
-    text-underline-offset: 0.2em;
-  }
-  .tema button:disabled {
-    color: var(--suau);
-    text-decoration: none;
-    cursor: default;
-  }
-
-  .camp label {
-    display: block;
-    font-size: 1rem;
-    font-weight: 600;
-    line-height: 1.4;
-  }
-  /* En escriure, la línia de tinta creix d'esquerra a dreta. */
-  .camp input,
-  .camp textarea {
-    display: block;
+  .contacte :global(img) {
     width: 100%;
-    min-height: 46px;
-    padding: 8px 0 10px;
-    border: 0;
-    border-bottom: 1px solid var(--tinta);
-    border-radius: 0;
-    background: linear-gradient(var(--tinta), var(--tinta)) 0 100% / 0 2px no-repeat;
-    color: inherit;
-    font: inherit;
-    line-height: 1.45;
-    transition: background-size 0.4s var(--surt);
+    height: 100%;
+    object-fit: cover;
   }
-  .camp textarea {
-    min-height: 124px;
-    resize: vertical;
-  }
-  .camp input:focus,
-  .camp textarea:focus {
-    background-size: 100% 2px;
-    /* Transparent, però visible amb colors forçats. */
-    outline: 2px solid transparent;
-    outline-offset: 0;
-  }
-  .camp [aria-invalid="true"] {
-    border-bottom: 2px solid var(--oxid);
-  }
-
-  .ajuda,
-  .error {
-    font-size: 0.9375rem;
-    line-height: 1.4;
-  }
-  .ajuda {
-    color: var(--suau);
-  }
-  .error {
-    color: var(--oxid);
-    font-weight: 600;
-  }
-  .camp .ajuda:not(:empty),
-  .camp .error:not(:empty) {
-    margin-top: 8px;
-  }
-  .general:empty {
-    display: none;
-  }
-  .parany {
-    position: absolute;
-    left: -9999px;
-  }
-
-  /* El vermelló és la nostra part: la línia surt del botó mentre el missatge viatja. */
-  .enviar {
-    display: flex;
+  .correu {
+    display: inline-flex;
     align-items: center;
-    gap: 20px;
+    gap: 0.4em;
+    margin-top: clamp(28px, 3vw, 52px);
+    padding-block: 6px;
+    border-bottom: 3px solid var(--vermello);
+    font-size: clamp(1.5rem, 3vw, 3.4rem);
+    font-weight: 600;
+    letter-spacing: -0.02em;
+    line-height: 1.2;
+    text-decoration: none;
   }
-  .enviar .boto[aria-disabled="true"] {
-    background: transparent;
-    color: var(--tinta);
-    cursor: progress;
+  .correu span {
+    color: var(--vermello);
   }
-  .enviar::after {
-    content: "";
-    flex: 1;
-    height: var(--gruix);
-    background: var(--vermello);
-    transform: scaleX(0);
-    transform-origin: 0 50%;
-    transition: transform 0.3s var(--surt);
+  .correu:hover {
+    border-color: currentColor;
   }
-  .formulari[aria-busy="true"] .enviar::after {
-    transform: scaleX(0.86);
-    transition-duration: 6s;
-  }
-
-  .rebut h2 {
-    font: italic 400 clamp(3rem, 6vw, 7rem) / 0.95 var(--veu);
-    letter-spacing: -0.01em;
-  }
-  .rebut h2:focus {
-    outline: none;
-  }
-  .rebut h2::after {
-    content: "";
-    display: block;
-    height: var(--gruix);
-    margin: 28px 0 24px;
-    background: var(--vermello);
-    transform-origin: 0 50%;
-    animation: arribada 0.7s var(--surt);
-  }
-  .rebut strong {
-    overflow-wrap: anywhere;
-  }
-  @keyframes arribada {
-    from {
-      transform: scaleX(0);
+  @media (max-width: 760px) {
+    .contacte {
+      grid-template-columns: 1fr;
     }
-  }
-
-  /* En aquesta pàgina el botó de so no flota: seu al final del peu, que li reserva
-     l'espai, i així no tapa mai el formulari. */
-  :global(.js body:has(.parla)) {
-    position: relative;
-  }
-  :global(.js body:has(.parla) .peu) {
-    padding-bottom: 108px;
-  }
-  :global(.js body:has(.parla) .so) {
-    position: absolute;
-    right: auto;
-    bottom: 36px;
-    left: var(--marge);
-    gap: 8px;
-    width: auto;
-    padding: 0 16px;
-    font-size: 0.8125rem;
-  }
-  :global(.js body:has(.parla) .so:focus-visible) {
-    outline-color: var(--vermello);
-    border-radius: 22px;
-  }
-
-  @media (max-width: 820px) {
-    .parla {
-      grid-template-columns: minmax(0, 1fr);
+    .obertura {
+      padding-block: 36px 44px;
     }
-    .parla-text {
-      padding: 12px var(--marge) 20px;
-    }
-    .parla h1 {
-      font-size: 2rem;
-    }
-    .parla .entrada {
-      margin-top: 12px;
-      font-size: 1rem;
-      line-height: 1.4;
-    }
-    .parla-text .petita {
-      margin-top: 8px;
-      line-height: 1.4;
-    }
-    .extra {
-      display: none;
-    }
-    .parla-form {
-      min-height: 0;
-      padding: 22px var(--marge) 32px;
-    }
-    .formulari {
-      gap: 16px;
-    }
-    .camp textarea {
-      height: 100px;
-      min-height: 100px;
+    .contacte :global(img) {
+      height: auto;
     }
   }
 </style>
-
-<script>
-  type Clau = "nom" | "email" | "missatge";
-  type Tema = { nom: string; demana: string[] };
-
-  const formulari = document.querySelector<HTMLFormElement>("[data-formulari]");
-
-  if (formulari) {
-    const troba = <T extends HTMLElement = HTMLElement>(selector: string) =>
-      document.querySelector<T>(selector)!;
-
-    const camps = {
-      nom: troba<HTMLInputElement>("#nom"),
-      email: troba<HTMLInputElement>("#email"),
-      missatge: troba<HTMLTextAreaElement>("#missatge"),
-    };
-    const claus = Object.keys(camps) as Clau[];
-    const parany = troba<HTMLInputElement>("#web");
-    const boto = troba<HTMLButtonElement>("[data-envia]");
-    const estat = troba("[data-estat]");
-    const errorGeneral = troba("[data-error-general]");
-    const textBoto = boto.textContent;
-
-    /* De què es parla, si l'adreça porta un servei conegut */
-    const temes: Record<string, Tema> = JSON.parse(formulari.dataset.temes!);
-    const demanat = new URLSearchParams(location.search).get("servei") ?? "";
-    let servei = Object.hasOwn(temes, demanat) ? demanat : "";
-    const caixaTema = troba("[data-tema]");
-    const ajuda = troba("[data-ajuda]");
-
-    if (servei) {
-      const { nom, demana } = temes[servei];
-      troba("[data-tema-nom]").textContent = nom;
-      if (demana.length) ajuda.textContent = `Si ho saps, ens ajuda: ${demana.join(" · ")}.`;
-      caixaTema.hidden = false;
-    }
-    const treuTema = troba<HTMLButtonElement>("[data-tema-treu]");
-    treuTema.addEventListener("click", () => {
-      servei = "";
-      caixaTema.hidden = true;
-      ajuda.textContent = "";
-      estat.textContent = "Hem tret el servei del missatge.";
-      history.replaceState(history.state, "", location.pathname);
-      formulari.focus({ preventScroll: true });
-    });
-
-    /* Validació: en sortir d'un camp escrit i en enviar. En corregir, l'error marxa. */
-    const revisa = (clau: Clau): string => {
-      const valor = camps[clau].value.trim();
-      if (clau === "nom") {
-        if (!valor) return "Digue’ns com et dius.";
-        if (valor.length > 100) return "El nom pot tenir 100 caràcters com a màxim.";
-      } else if (clau === "email") {
-        if (!valor) return "Ens cal el teu correu per respondre’t.";
-        if (valor.length > 254 || !/^[^\s@]+@[^\s@.]+(?:\.[^\s@.]+)+$/.test(valor) || camps.email.validity.typeMismatch)
-          return "Revisa l’adreça. Ha de ser com nom@exemple.cat.";
-      } else {
-        if (!valor) return "Explica’ns el cas, encara que sigui en una línia.";
-        if (valor.length > 4000)
-          return `El missatge té ${valor.length} caràcters i n’hi caben 4000. Escurça’l una mica.`;
-      }
-      return "";
-    };
-    const mostra = (clau: Clau, error: string) => {
-      camps[clau].setAttribute("aria-invalid", String(error !== ""));
-      troba(`#${clau}-error`).textContent = error;
-    };
-    for (const clau of claus) {
-      camps[clau].addEventListener("blur", () => {
-        if (camps[clau].value.trim()) mostra(clau, revisa(clau));
-      });
-      camps[clau].addEventListener("input", () => {
-        if (camps[clau].getAttribute("aria-invalid") === "true" && !revisa(clau)) mostra(clau, "");
-      });
-    }
-
-    /* Enviament */
-    let enviant = false;
-    const marcaEnviant = (actiu: boolean) => {
-      enviant = actiu;
-      formulari.setAttribute("aria-busy", String(actiu));
-      // Amb aria-disabled el botó no perd el focus. El doble enviament l'atura `enviant`.
-      boto.setAttribute("aria-disabled", String(actiu));
-      boto.textContent = actiu ? "Enviant…" : textBoto;
-      estat.textContent = actiu ? "Enviant el missatge." : "";
-      treuTema.disabled = actiu;
-      for (const clau of claus) camps[clau].readOnly = actiu;
-    };
-
-    const errorPer = (codi: number) => {
-      if (codi === 429)
-        return "Hem rebut massa intents seguits. Espera uns minuts i torna-ho a provar. El text continua aquí.";
-      if (codi === 400)
-        return "No hem pogut acceptar el missatge. Revisa els camps i torna-ho a provar.";
-      return "No s’ha pogut enviar. El text continua aquí: torna-ho a provar d’aquí a una estona.";
-    };
-
-    formulari.addEventListener("submit", async (e) => {
-      e.preventDefault();
-      if (enviant) return;
-      errorGeneral.textContent = "";
-
-      for (const clau of claus) mostra(clau, revisa(clau));
-      const dolent = claus.find((clau) => revisa(clau));
-      if (dolent) {
-        camps[dolent].focus();
-        return;
-      }
-
-      const email = camps.email.value.trim();
-      const control = new AbortController();
-      const limit = setTimeout(() => control.abort(), 20000);
-      let error = "";
-      marcaEnviant(true);
-      try {
-        const resposta = await fetch("/api/contacte", {
-          method: "POST",
-          headers: { "Content-Type": "application/json", Accept: "application/json" },
-          body: JSON.stringify({
-            nom: camps.nom.value.trim(),
-            email,
-            missatge: camps.missatge.value.trim(),
-            servei,
-            web: parany.value,
-          }),
-          // Les dades no han de seguir cap redirecció cap a un altre lloc.
-          redirect: "error",
-          signal: control.signal,
-        });
-        const dades = resposta.ok ? await resposta.json().catch(() => null) : null;
-        if (dades?.ok !== true) error = errorPer(resposta.status);
-      } catch {
-        error =
-          "No hem pogut confirmar l’enviament. Comprova la connexió i torna-ho a provar. El text continua aquí.";
-      } finally {
-        clearTimeout(limit);
-        marcaEnviant(false);
-      }
-
-      if (error) {
-        errorGeneral.textContent = error;
-        return;
-      }
-      troba("[data-rebut-email]").textContent = email;
-      formulari.reset();
-      formulari.hidden = true;
-      troba("[data-rebut]").hidden = false;
-      const titol = troba("[data-rebut-titol]");
-      titol.focus({ preventScroll: true });
-      titol.scrollIntoView({ block: "center" });
-    });
-
-    boto.disabled = false;
-  }
-</script>

@@ -30,8 +30,8 @@ Dues peces que encaixen. L'escultura de la portada són els dos arcs de la marca
 | --- | --- |
 | `src/data/serveis.ts` | Noms, descriptors, metadades, punts que demanem i relacions dels serveis |
 | `src/data/productes.ts` | Productes propis |
-| `src/data/contacte.ts` | Adreça, xarxes, raó social i enllaç al formulari |
-| `src/pages/contacte.astro` | Formulari de contacte. Envia JSON a `POST /api/contacte` |
+| `src/data/contacte.ts` | Adreça, xarxes, raó social i enllaç a la pàgina de contacte |
+| `src/pages/contacte.astro` | Enllaç `mailto:` amb l’assumpte segons el servei o producte |
 | `src/pages/serveis/` | Catàleg amb tres diorames (`index.astro`, amb les fotos de `src/assets/escenes/`) i contingut propi de cada servei |
 | `src/components/Escultura.astro` | Moviment de l'escultura amb el desplaçament, el punter i el dit |
 | `src/lib/sequencia.js` | Fotogrames i moments de l'escultura |
@@ -78,75 +78,6 @@ export const productes: Producte[] = [
 
 Afegiu l'entrada a `src/data/serveis.ts` i creeu `src/pages/serveis/<slug>.astro` amb el contingut.
 
-## API de contacte
-
-`POST /api/contacte` (també amb barra final) desa les sol·licituds del formulari. Funciona sola amb `astro dev` i `astro preview`. Cal Node 22 i no té dependències ni fa servir serveis externs.
-
-El cos és JSON, amb `Content-Type: application/json`, i s'ha d'enviar des del mateix origen:
-
-| Camp | Regla (després de treure els espais dels extrems) |
-| --- | --- |
-| `nom` | Obligatori, d'1 a 100 caràcters |
-| `email` | Obligatori, adreça vàlida de 254 caràcters com a màxim |
-| `missatge` | Obligatori, d'1 a 4000 caràcters |
-| `servei` | Opcional, text de 120 caràcters com a màxim |
-| `web` | Camp trampa: ha d'arribar buit |
-
-La resposta és `{"ok":true}`, amb estat 200, només quan el fitxer ja és al disc. Qualsevol error respon `{"ok":false}`:
-
-| Estat | Motiu |
-| --- | --- |
-| 400 | JSON o dades no vàlides, o camp trampa ple |
-| 403 | Origen absent o diferent |
-| 405 | Mètode diferent de POST |
-| 413 | Cos de més de 32 KiB |
-| 415 | El contingut no és JSON |
-| 429 | Més de 10 intents per IP o de 100 en total en 10 minuts |
-| 500 | No s'ha pogut desar |
-
-Els intents no vàlids també compten per al límit. El recompte és en memòria i es reinicia amb el procés. A `astro dev`, el mateix Astro pot blocar abans una petició d'un altre origen i respondre 403 en text pla.
-
-### On es desen
-
-Cada sol·licitud és un fitxer `<uuid>.json` a `~/.compila/contactes`, amb l'identificador, la data en UTC i els camps. No s'hi desa la IP, i el registre del servidor no mostra cap dada del formulari. No hi ha avisos ni esborrat automàtic: cal revisar la carpeta i eliminar-ne el que ja no calgui.
-
-A Linux i macOS els fitxers es creen amb permisos `600` i la carpeta, si no existia, amb `700`. Windows no aplica aquests modes: hi compten els permisos heretats de la carpeta de l'usuari.
-
-| Variable | Per defecte | Ús |
-| --- | --- | --- |
-| `COMPILA_CONTACT_DIR` | `~/.compila/contactes` | Carpeta de destinació. Es rebutja si és dins del repositori; tampoc no pot ser dins de cap carpeta pública del servidor web |
-| `COMPILA_CONTACT_PORT` | `8787` | Port del servidor de producció |
-| `COMPILA_CONTACT_ORIGIN` | `https://compila.cat` | Orígens admesos a producció, separats per comes i sense barra final |
-
-Són variables d'entorn del procés: no es llegeixen de cap fitxer `.env`.
-
-### Proves
-
-```sh
-node --test scripts/contacte.test.mjs
-```
-
-Escriuen en un directori temporal i l'esborren en acabar.
-
-### Producció
-
-```sh
-node scripts/contacte-servidor.mjs
-```
-
-Aquest servidor només escolta a `127.0.0.1` i només atén l'API. Cal mantenir-lo actiu amb un gestor de processos, com ara systemd, amb un usuari sense privilegis. El servidor web ha de servir `dist/` i reenviar-hi la ruta des del mateix domini. Amb Nginx:
-
-```nginx
-location ~ ^/api/contacte/?$ {
-    proxy_pass http://127.0.0.1:8787;
-    proxy_set_header X-Forwarded-For $remote_addr;
-}
-```
-
-La capçalera `X-Forwarded-For` és necessària: sense aquesta línia, tots els visitants comparteixen el límit per IP.
-
 ## Desplegament
 
 El workflow de GitHub Actions publica `dist/` a GitHub Pages quan hi ha push a `main`.
-
-GitHub Pages només serveix fitxers estàtics i no admet `POST`: **l'API de contacte no hi funciona**. Perquè el formulari desi sol·licituds a `compila.cat`, el domini ha d'apuntar a un servidor propi configurat com s'explica a [Producció](#producció).
