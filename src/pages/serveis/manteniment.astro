@@ -1,0 +1,79 @@
+---
+import Bloc from "../../components/Bloc.astro";
+import Escena from "../../components/Escena.astro";
+import Servei from "../../layouts/Servei.astro";
+
+const mesos = [
+  ["Primer, les claus", "Reunim codi, dominis i accessos. Fem una còpia i comprovem que es pot recuperar."],
+  ["Després, les goteres", "Posem al dia el que té més risc i preparem proves perquè un canvi no en trenqui un altre."],
+  ["Llavors, les millores", "Fem la primera cosa que l’equip fa temps que demana."],
+  ["I cada mes", "Mirem els avisos, actualitzem el que toca i t’expliquem què hem fet i què ve ara."],
+];
+---
+
+<Servei slug="manteniment">
+  <Escena
+    linies={[
+      ["Client", "Qui ens ho va fer ja no hi treballa."],
+      ["Compila", "Teniu el codi i els accessos?"],
+      ["Client", "Tenim un correu amb una contrasenya."],
+      ["Compila", "És un començament. Primer recuperem les claus de casa. Després mirem les goteres."],
+    ]}
+  />
+
+  <Bloc titol="Un programa quiet també envelleix.">
+    <p>
+      Canvien els navegadors, el banc retira una connexió antiga, surt un error en una peça que fa
+      anys que ningú mira. No cal que toquis res perquè un dia deixi d’anar bé.
+    </p>
+    <p>
+      Mantenir vol dir assabentar-se’n abans que t’ho digui un client. I també que el programa
+      continuï assemblant-se a la feina que feu, que canvia cada any.
+    </p>
+  </Bloc>
+
+  <Bloc titol="Com agafem un programa que no hem fet" ample>
+    <p class="mono">Exemple d’ordre de feina</p>
+    <ol class="passos">
+      {
+        mesos.map(([quan, que]) => (
+          <li>
+            <h3>{quan}</h3>
+            <p>{que}</p>
+          </li>
+        ))
+      }
+    </ol>
+  </Bloc>
+
+  <Bloc titol="Què decideixes tu">
+    <p>
+      Què és urgent, què pot esperar i quant hi vols dedicar. Nosaltres t’expliquem el risc de cada
+      opció amb paraules normals i ens encarreguem de la resta.
+    </p>
+    <p>
+      Acordem quina feina hi entra i te n’ensenyem el detall. Si un mes no cal tocar res, també t’ho
+      direm.
+    </p>
+  </Bloc>
+
+  <Bloc titol="Què et quedes">
+    <ul class="llista">
+      <li>Els accessos ordenats i controlats per tu.</li>
+      <li>Còpies que s’han provat de recuperar.</li>
+      <li>Un resum entenedor de cada tanda de feina.</li>
+      <li>Documentació perquè no depenguis de la memòria de ningú, tampoc de la nostra.</li>
+    </ul>
+  </Bloc>
+
+  <Bloc titol="El que cal parlar abans">
+    <p>
+      L’horari i el temps de resposta s’acorden per escrit. Si necessites atenció de nit o en cap de
+      setmana, ho hem de saber abans de començar.
+    </p>
+    <p>
+      Hi ha programes que ja no surt a compte apedaçar. Si és el cas, t’ho direm i mirarem com
+      substituir-los a poc a poc.
+    </p>
+  </Bloc>
+</Servei>

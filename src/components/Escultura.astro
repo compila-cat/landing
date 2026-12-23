@@ -1,0 +1,701 @@
+---
+/**
+ * L'escultura dels dos arcs. La imatge fixa ja és la peça acabada: sense JavaScript,
+ * amb estalvi de dades o amb moviment reduït es queda així, amb les etapes en llista.
+ * Si es pot moure, la seqüència es baixa després de la imatge fixa. A la portada la peça
+ * gira sola, amb un botó per aturar-la, i sempre respon al desplaçament, el punter i el
+ * dit. Entre dos fotogrames, src/lib/escultura-pintor.js calcula la posició exacta.
+ * Les imatges les genera scripts/escultura.mjs.
+ */
+---
+
+<div class="peca" data-peca>
+  <div class="peca-llenc" data-llenc>
+    <picture>
+      <source srcset="/escultura/repos.avif" type="image/avif" />
+      <img
+        src="/escultura/repos.webp"
+        width="1600"
+        height="1600"
+        fetchpriority="high"
+        decoding="async"
+        alt="Els dos arcs de Compila fets escultura: un de metall raspallat i un de vidre vermelló que deixa passar la llum."
+      />
+    </picture>
+    <canvas aria-hidden="true"></canvas>
+  </div>
+</div>
+{/* Fora de la peça: a dins quedaria sota el text de la portada i no es podria prémer. */}
+<button type="button" class="peca-pausa" aria-label="Atura el moviment" data-pausa hidden>
+  <svg viewBox="0 0 20 20" width="20" height="20" aria-hidden="true" focusable="false">
+    <path class="atura" d="M7 4.5V15.5M13 4.5V15.5"></path>
+    <path class="mou" d="M6.5 4.2L15.5 10L6.5 15.8Z"></path>
+  </svg>
+</button>
+
+<style>
+  /* Escriptori: just a sobre del botó de so. Va amb la portada, no amb la finestra. */
+  .peca-pausa {
+    position: absolute;
+    z-index: 2;
+    top: calc(100vh - 114px);
+    top: calc(100svh - 114px);
+    right: 16px;
+    display: grid;
+    place-items: center;
+    width: 44px;
+    height: 44px;
+    padding: 0;
+    border: 1px solid var(--tinta);
+    border-radius: 50%;
+    background: var(--marfil);
+    color: var(--tinta);
+    cursor: pointer;
+  }
+  .peca-pausa[hidden] {
+    display: none;
+  }
+  .peca-pausa:hover {
+    background: var(--nacar);
+  }
+  .peca-pausa:focus-visible {
+    border-radius: 50%;
+  }
+  .peca-pausa path {
+    fill: none;
+    stroke: currentColor;
+    stroke-width: 2;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+  }
+  .peca-pausa .mou {
+    fill: currentColor;
+  }
+  .peca-pausa:not([data-aturada]) .mou,
+  .peca-pausa[data-aturada] .atura {
+    display: none;
+  }
+  /* Mòbil: el so és a dalt a la dreta; aquest, a la mateixa alçada, a l'esquerra. */
+  @media (max-width: 820px) {
+    .peca-pausa {
+      top: 72px;
+      right: auto;
+      left: 12px;
+    }
+  }
+  @media print {
+    .peca-pausa {
+      display: none;
+    }
+  }
+</style>
+
+<script>
+  import { creaPintor } from "../lib/escultura-pintor.js";
+  import { fitxer, FOTOGRAMES, MIDES, MOMENTS } from "../lib/sequencia.js";
+  import { sona } from "../lib/so";
+
+  const peca = document.querySelector<HTMLElement>("[data-peca]");
+  const escenari = peca?.closest<HTMLElement>("[data-escenari]");
+  const llenc = peca?.querySelector<HTMLElement>("[data-llenc]");
+  const canvas = peca?.querySelector("canvas");
+
+  if (peca && escenari && llenc && canvas) {
+    const quiet = matchMedia("(prefers-reduced-motion: reduce)");
+    const ample = matchMedia("(min-width: 821px)");
+    const connexio = (navigator as { connection?: { saveData?: boolean } }).connection;
+    const calma = () => quiet.matches || Boolean(connexio?.saveData);
+    const mida = ample.matches ? "gran" : "petit";
+    const inici = escenari.querySelector<HTMLElement>("[data-inici]")!;
+    const etapes = [...escenari.querySelectorAll<HTMLElement>("[data-etapa]")];
+    const parades = [MOMENTS.idea, MOMENTS.prototip, MOMENTS.enginyeria, MOMENTS.marxa];
+    const ULTIM = FOTOGRAMES - 1;
+    const limita = (v: number, a = 0, b = 1) => Math.min(b, Math.max(a, v));
+
+    let actiu = false;
+    let visible = true;
+    let marc = 0;
+    let abans = 0;
+
+    /* Moviment. `segui` va darrere del desplaçament i el gest sense rebot ni cua;
+       `toc` és la vibració dels tocs, a part, perquè no freni la resposta. */
+    let x: number = MOMENTS.repos;
+    let segui: number = MOMENTS.repos;
+    let vSegui = 0;
+    let toc = 0;
+    let vToc = 0;
+    let base: number = MOMENTS.repos;
+    let gest = 0;
+    let alt = 0;
+    let girX = 0;
+    let girY = 0;
+    let lluny = 0;
+    let etapa = -1;
+    let ancores: number[] = [];
+
+    /* Gir automàtic de la portada. `fase` només avança quan la peça es mou: en aturar-la
+       o amagar la pestanya, després continua des del mateix punt. */
+    const VOLTA = 9; // segons d'anada i tornada
+    const GIR = 9; // fotogrames a cada costat del repòs (de 3 a 21, dins del tram de gir)
+    const CLAU = "compila-moviment";
+    const pausa = escenari.querySelector<HTMLButtonElement>("[data-pausa]");
+    let fase = 0;
+    let ritme = 0;
+    let aturada = false;
+    let congelat: number = MOMENTS.repos; // posició de la portada mentre està en pausa
+    let solta = 1; // de 0 (congelada) a 1 (segueix el gir i el punter)
+    /** Pausa de debò: la peça es queda on és, sense gir, inèrcia ni punter. */
+    const congela = () => {
+      const portada = 1 - lluny * lluny * (3 - 2 * lluny);
+      congelat =
+        portada > 0.2 ? limita(MOMENTS.repos + (x - base) / portada, 0, 24) : MOMENTS.repos;
+      segui = x;
+      vSegui = toc = vToc = ritme = solta = 0;
+    };
+    const rellegeixPausa = () => {
+      const era = aturada;
+      try {
+        aturada = sessionStorage.getItem(CLAU) === "0";
+      } catch {
+        // Sense emmagatzematge, la tria val només per a aquesta pàgina.
+      }
+      if (aturada && !era) congela();
+      mostraPausa();
+    };
+    const mostraPausa = () => {
+      pausa?.toggleAttribute("data-aturada", aturada);
+      pausa?.setAttribute("aria-label", aturada ? "Reprèn el moviment" : "Atura el moviment");
+    };
+    rellegeixPausa();
+    pausa?.addEventListener("click", () => {
+      aturada = !aturada;
+      if (aturada) congela();
+      try {
+        sessionStorage.setItem(CLAU, aturada ? "0" : "1");
+      } catch {
+        // Igual que en llegir-la.
+      }
+      mostraPausa();
+      demana();
+    });
+
+    const pot = () => actiu && visible && !document.hidden;
+    const demana = () => {
+      if (pot() && !marc) marc = requestAnimationFrame(pas);
+    };
+    const adorm = () => {
+      cancelAnimationFrame(marc);
+      marc = abans = 0;
+    };
+    /** Torna a arrencar encara que el navegador s'hagi menjat el marc que estava demanat. */
+    const desperta = () => {
+      adorm();
+      demana();
+    };
+
+    /* Fotogrames: comprimits en memòria; a la GPU, només els que fan falta ara. */
+    type Pintor = NonNullable<Awaited<ReturnType<typeof creaPintor>>>;
+    const MAXIM = 14;
+    const COBERTA = 24; // el gir de la portada va del 0 al 24
+    const errades = new Map<number, number>();
+    // Un esquelet de tota la coreografia: amb això ja es pot moure de cap a cap.
+    const esquelet = (i: number) => i % 12 === 0 || i === ULTIM;
+    const baixats: (Blob | undefined)[] = Array(FOTOGRAMES);
+    const demanats = new Set<number>();
+    const pendents = new Set<number>();
+    const arribats = new Map<number, ImageBitmap>();
+    let volguts = new Set<number>();
+    let pintor: Pintor | null = null;
+    let viva = false;
+    let pintat = "";
+    let costat = 0;
+    let escala = 1;
+    let lents = 0;
+    let fallides = 0;
+    let xPintat = 0;
+    let frenat = false;
+    let fosa = 0; // fins quan dura el pas del pòster al canvas
+    let nucli = 0; // des de quan hi ha els veïns del repòs
+
+    const sota = (i: number) => {
+      while (i >= 0 && !baixats[i]) i--;
+      return i;
+    };
+    const sobre = (i: number) => {
+      while (i <= ULTIM && !baixats[i]) i++;
+      return i;
+    };
+
+    /** Quins fotogrames calen, per ordre: ara, cap on va, on s'aturarà i els del voltant. */
+    const tria = (vol: number, v: number) => {
+      const llista = new Set<number>();
+      const posa = (i: number) => {
+        if (i >= 0 && i <= ULTIM && baixats[i] && llista.size < MAXIM) llista.add(i);
+      };
+      const parell = (p: number) => {
+        posa(sota(Math.floor(p)));
+        posa(sobre(Math.ceil(p)));
+      };
+      if (pintor?.exacte && (!viva || base === MOMENTS.repos) && x <= COBERTA) {
+        // Tot el gir de la portada hi cap, d'un en dos: en bucle no es descodifica res.
+        const parella = 2 * Math.floor(x / 2);
+        if (!baixats[parella] || !baixats[parella + 2]) parell(x);
+        // Si un parell no s'ha pogut baixar, els senars del costat fan de pont.
+        for (const falta of [parella - 2, parella, parella + 2]) {
+          if (falta < 0 || falta > COBERTA || baixats[falta]) continue;
+          posa(falta - 1);
+          posa(falta + 1);
+        }
+        for (let k = 0; k <= COBERTA; k += 2) {
+          if (parella + k <= COBERTA) posa(parella + k);
+          posa(parella - k);
+        }
+        return llista;
+      }
+      const centre = Math.round(x);
+      const sentit = v < 0 ? -1 : 1;
+      // De pressa, d'un en dos: és la separació màxima que es reprojecta.
+      const salt = Math.abs(v) > 45 ? 2 : 1;
+      parell(x);
+      parell(limita(x + v * 0.08, 0, ULTIM));
+      parell(vol);
+      for (let k = 1; k <= 3; k++) posa(centre + sentit * k * salt);
+      posa(Math.floor(x / 12) * 12);
+      posa(Math.min(ULTIM, Math.ceil(x / 12) * 12));
+      for (let k = 1; k <= 3; k++) posa(centre - sentit * k);
+      for (let k = 4; k <= 8; k++) posa(centre + sentit * k);
+      return llista;
+    };
+
+    const obre = async (i: number) => {
+      const blob = baixats[i];
+      if (!blob || pendents.size > 2 || pendents.has(i) || arribats.has(i) || pintor?.te(i)) return;
+      pendents.add(i);
+      try {
+        const imatge = await createImageBitmap(blob);
+        if (volguts.has(i)) arribats.set(i, imatge);
+        else imatge.close();
+      } catch {
+        // Pot ser un moment sense memòria: es torna a provar abans de descartar-lo.
+        errades.set(i, (errades.get(i) ?? 0) + 1);
+        if (errades.get(i)! > 2) baixats[i] = undefined;
+      } finally {
+        pendents.delete(i);
+        demana();
+      }
+    };
+
+    /** Puja una imatge per marc (dues si falta un veí) per no perdre'n cap. */
+    const puja = (p: Pintor) => {
+      const ara = situa(p);
+      let torns = ara && Math.abs(ara[2] - x) < 0.01 ? 1 : 2;
+      for (const i of volguts) {
+        const imatge = arribats.get(i);
+        if (!imatge) continue;
+        if (!torns--) break;
+        const claus = p.claus();
+        if (claus.length >= MAXIM) {
+          let fora = -1;
+          for (const k of claus) {
+            if (!volguts.has(k) && (fora < 0 || Math.abs(k - x) > Math.abs(fora - x))) fora = k;
+          }
+          if (fora >= 0) p.treu(fora);
+        }
+        arribats.delete(i);
+        p.puja(i, imatge);
+      }
+      for (const [i, imatge] of arribats) {
+        if (volguts.has(i)) continue;
+        imatge.close();
+        arribats.delete(i);
+      }
+    };
+
+    /** Separació màxima entre els dos fotogrames d'una barreja. Més lluny surten fantasmes. */
+    const separacio = (p: Pintor) => (p.exacte ? 2 : 1);
+
+    /**
+     * Què es pot pintar bé amb les textures que ja són a punt: els dos fotogrames i la
+     * posició vàlida més propera a `x`. Un fotograma sol només es projecta fins a 1.
+     */
+    const situa = (p: Pintor): [number, number, number] | null => {
+      const claus = p.claus().sort((a, b) => a - b);
+      let millor: [number, number, number] | null = null;
+      const prova = (a: number, b: number, marge: number) => {
+        const lloc = limita(x, Math.max(0, a - marge), Math.min(ULTIM, b + marge));
+        if (!millor || Math.abs(lloc - x) < Math.abs(millor[2] - x)) millor = [a, b, lloc];
+      };
+      claus.forEach((a, i) => {
+        if (claus[i + 1] - a <= separacio(p)) prova(a, claus[i + 1], 0);
+      });
+      for (const a of claus) prova(a, a, p.exacte ? 1 : 0);
+      return millor;
+    };
+
+    /** Tram seguit de posicions a punt al voltant de `x`, sense cap forat. */
+    const tram = (p: Pintor): [number, number] | null => {
+      const max = separacio(p);
+      let lo = -1;
+      for (const i of p.claus()) if (lo < 0 || Math.abs(i - x) < Math.abs(lo - x)) lo = i;
+      if (lo < 0 || Math.abs(lo - x) > max) return null;
+      let hi = lo;
+      const pas = (i: number, sentit: number) => {
+        for (let k = 1; k <= max; k++) if (p.te(i + k * sentit)) return i + k * sentit;
+        return i;
+      };
+      for (let i = pas(lo, -1); i !== lo; i = pas(lo, -1)) lo = i;
+      for (let i = pas(hi, 1); i !== hi; i = pas(hi, 1)) hi = i;
+      return [lo, hi];
+    };
+
+    /** Es comença amb els veïns del repòs ja pujats, no només baixats. */
+    const potGirar = (p: Pintor) => {
+      // Mentre el pòster es fon amb el canvas, la peça no es mou: són la mateixa posició.
+      if (performance.now() < fosa) return false;
+      const t = tram(p);
+      if (!t || t[0] > MOMENTS.repos - (p.exacte ? 4 : 1) || t[1] < MOMENTS.repos + (p.exacte ? 4 : 1)) {
+        return false;
+      }
+      // El canvas 2D no sap calcular posicions: abans vol tot el gir baixat.
+      if (!p.exacte) for (let i = 0; i <= COBERTA; i++) if (!baixats[i]) return false;
+      // Amb tot el gir a la GPU no hi ha cap càrrega a mig moviment. Si la xarxa és lenta,
+      // als dos segons i mig s'arrenca amb el que hi hagi.
+      if (p.exacte && lluny < 1 && (t[0] > 0 || t[1] < COBERTA)) {
+        if (!nucli) {
+          nucli = performance.now();
+          setTimeout(demana, 2550);
+        }
+        return performance.now() - nucli > 2500;
+      }
+      return true;
+    };
+
+    const pinta = (p: Pintor) => {
+      const lloc = situa(p);
+      if (!lloc) return;
+      const [a, b, xv] = lloc;
+      // El primer que es pinta és la mateixa posició que la imatge fixa.
+      if (!viva && !pintat && !p.te(MOMENTS.repos)) return;
+      // Si el que hi ha a punt queda més lluny que el que ja es veu, es manté el que es veu.
+      if (pintat && Math.abs(xv - x) > Math.abs(xPintat - x) + 0.01) return;
+      const n = Math.max(240, Math.round(costat * escala));
+      const estat = `${a} ${b} ${xv.toFixed(4)} ${n}`;
+      if (estat === pintat) return;
+      p.pinta(a, b, xv, n);
+      if (!pintat) {
+        p.canvas.classList.add("viu");
+        if (!viva && p.exacte) {
+          // L'ombra calculada no és idèntica a la del pòster: hi entra amb una fosa.
+          p.canvas.animate?.([{ opacity: 0 }, { opacity: 1 }], { duration: 600, easing: "ease-in-out" });
+          fosa = performance.now() + 640;
+          setTimeout(demana, 660);
+        }
+      }
+      pintat = estat;
+      xPintat = xv;
+    };
+
+    const pas = (ara: number) => {
+      marc = 0;
+      if (!pot()) {
+        abans = 0;
+        return;
+      }
+      const real = abans ? (ara - abans) / 1000 : 1 / 60;
+      const dt = limita(real, 0, 0.1);
+      abans = ara;
+
+      // El gir s'esvaeix en baixar: a cada etapa la peça s'atura a la seva posició.
+      const portada = 1 - lluny * lluny * (3 - 2 * lluny);
+      const gira = viva && !aturada && portada > 0;
+      ritme += ((gira ? 1 : 0) - ritme) * (1 - Math.exp(-dt * 5));
+      if (!gira && ritme < 0.01) ritme = 0;
+      // Si falten fotogrames per continuar, el gir s'espera i després segueix d'allà mateix.
+      if (!frenat) fase += ritme * dt;
+      solta = aturada ? 0 : Math.min(1, solta + dt / 1.2);
+      const w = (2 * Math.PI * fase) / VOLTA;
+      const ona = (0.86 * Math.sin(w) + 0.14 * Math.sin(2 * w)) * portada;
+
+      // El punter porta la peça i el gir hi continua a sobre, més petit com més l'aparta.
+      // No arrenca fins que hi ha fotogrames: així surt de la imatge fixa sense cap salt.
+      const quieta = base + (congelat - MOMENTS.repos) * portada;
+      const lliure = base + gest * (8.5 - 5.5 * lluny) + GIR * ona * (1 - 0.65 * Math.abs(gest));
+      const desitjat = quieta + (lliure - quieta) * solta * solta * (3 - 2 * solta);
+      // A la portada no se surt del que ja és a punt. En desplaçar-se no es frena mai.
+      const aPunt =
+        pintor && viva && base === MOMENTS.repos && x <= COBERTA ? tram(pintor) : null;
+      const vol = !viva
+        ? segui
+        : aPunt
+          ? limita(desitjat, aPunt[0], aPunt[1])
+          : limita(desitjat, sobre(0), sota(ULTIM));
+      frenat = aPunt !== null && vol !== desitjat;
+      // Molla amb amortiment crític, resolta exactament: igual a 60 que a 120 Hz.
+      const W = 20;
+      const d = segui - vol;
+      const e = Math.exp(-W * dt);
+      const k = (vSegui + W * d) * dt;
+      vSegui = (vSegui - W * k) * e;
+      segui = vol + (d + k) * e;
+      if (Math.abs(vol - segui) < 0.003 && Math.abs(vSegui) < 0.05) {
+        segui = vol;
+        vSegui = 0;
+      }
+      const trams = Math.ceil(dt / 0.008);
+      for (let i = 0; i < trams; i++) {
+        vToc += (-62 * toc - 12.5 * vToc) * (dt / trams);
+        toc += vToc * (dt / trams);
+      }
+      if (Math.abs(toc) < 0.003 && Math.abs(vToc) < 0.05) toc = vToc = 0;
+      x = aPunt
+        ? limita(segui + toc, Math.min(segui, aPunt[0]), Math.max(segui, aPunt[1]))
+        : limita(segui + toc, 0, ULTIM);
+
+      const suau = aturada ? 0 : 1 - Math.exp(-dt * 14);
+      girX += (gest - girX) * suau;
+      girY += (alt - girY) * suau;
+      if (!aturada && Math.abs(gest - girX) < 0.002) girX = gest;
+      if (!aturada && Math.abs(alt - girY) < 0.002) girY = alt;
+      llenc.style.setProperty("--px", `${(girX * -14).toFixed(2)}px`);
+      const sura = Math.sin(w * 2) * portada * (ample.matches ? 7 : 4);
+      llenc.style.setProperty("--py", `${(girY * -10 + sura).toFixed(2)}px`);
+
+      const mou = segui !== vol || toc !== 0 || gira || ritme > 0 || (!aturada && solta < 1);
+      if (pintor) {
+        volguts = tria(vol, vSegui + vToc);
+        for (const i of volguts) obre(i);
+        const p = pintor;
+        try {
+          puja(p);
+          pinta(p);
+        } catch (error) {
+          // Un error no pot deixar la peça clavada: canvi de pintor i es continua.
+          console.warn("Escultura: es canvia de pintor.", error);
+          p.abandona();
+          if (++fallides > 3) {
+            atura();
+            return;
+          }
+          demana();
+        }
+        if (!viva && pintat && potGirar(p)) {
+          viva = true;
+          if (pausa) pausa.hidden = false;
+          demana();
+        }
+        // Si la GPU no hi arriba, menys píxels abans que menys fluïdesa.
+        lents = mou && real > 0.038 && real < 0.25 ? lents + 1 : Math.max(0, lents - 1);
+        if (lents > 14 && escala > 0.6) {
+          escala *= 0.75;
+          lents = 0;
+        }
+      }
+      if (mou || (!aturada && (girX !== gest || girY !== alt)) || arribats.size) demana();
+      else if (!marc) abans = 0;
+    };
+
+    // Cada etapa dura menys que un salt de RePàg/AvPàg (0,875 pantalles), i així no se'n
+    // perd cap. `h` és l'alçada fixa de la peça: no varia quan s'amaga la barra del mòbil.
+    const RELLEUS = [0.08, 0.98, 1.83, 2.68];
+    const FINAL = 3.18;
+    let h = 1;
+    let dalt = 0;
+    const mesura = () => {
+      if (!actiu) return;
+      h = peca.clientHeight || innerHeight;
+      costat = Math.min(MIDES[mida], Math.round(llenc.clientWidth * devicePixelRatio));
+      dalt = escenari.getBoundingClientRect().top + scrollY;
+      const portada = inici.closest<HTMLElement>("section")!.offsetHeight;
+      // El primer relleu espera que s'hagi pogut veure la portada sencera.
+      const primer = Math.max((ample.matches ? 0.16 : 0.08) * h, portada - h * 0.96);
+      const marge = primer - RELLEUS[0] * h;
+      ancores = RELLEUS.map((r) => r * h + marge);
+      escenari.style.setProperty("--inici", `${portada}px`);
+      escenari.style.setProperty("--tram", `${Math.round((FINAL + 1) * h + marge)}px`);
+      escenari.classList.add("relleu");
+      llegeix();
+    };
+
+    const llegeix = () => {
+      if (!actiu) return;
+      const y = scrollY - dalt;
+      // La peça canvia de posició al voltant de cada relleu i després s'hi queda.
+      base = MOMENTS.repos;
+      ancores.forEach((a, k) => {
+        const t = limita((y - (a - 0.08 * h)) / ((k ? 0.28 : 0.3) * h));
+        base += (parades[k] - (k ? parades[k - 1] : MOMENTS.repos)) * t * t * (3 - 2 * t);
+      });
+      lluny = limita(y / (0.3 * h));
+
+      // Text, peça i so surten del mateix índex. En repòs sempre hi ha un text visible.
+      let activa = -1;
+      ancores.forEach((a, k) => {
+        if (y >= a) activa = k;
+      });
+      if (activa !== etapa) {
+        inici.classList.toggle("fora", activa >= 0);
+        etapes.forEach((e, k) => e.classList.toggle("activa", k === activa));
+        const avanca = activa > etapa;
+        etapa = activa;
+        if (avanca) sona("etapa", etapa);
+      }
+      demana();
+    };
+
+    // Si el teclat torna als botons de la portada, la portada torna amb ell.
+    inici.addEventListener("focusin", () => {
+      if (inici.classList.contains("fora")) scrollTo({ top: 0, behavior: "instant" });
+    });
+    addEventListener("scroll", llegeix, { passive: true });
+    new ResizeObserver(mesura).observe(document.body);
+    new IntersectionObserver((canvis) => {
+      // Si n'arriben uns quants de cop, només val l'últim.
+      visible = canvis[canvis.length - 1].isIntersecting;
+      if (visible) desperta();
+      else adorm();
+    }).observe(escenari);
+    document.addEventListener("visibilitychange", () => (document.hidden ? adorm() : desperta()));
+    addEventListener("pagehide", adorm);
+    addEventListener("pageshow", (e) => {
+      if (!e.persisted) return;
+      // Torna de la memòria del navegador: res del que hi havia a mig fer és segur.
+      if (calma()) {
+        atura();
+        return;
+      }
+      engega();
+      rellegeixPausa();
+      reintents = fallides = 0;
+      gest = alt = 0;
+      if (pintat) pintat = "torna";
+      mesura();
+      baixa();
+      desperta();
+    });
+
+    const segueix = (e: PointerEvent) => {
+      if (!actiu || aturada) return;
+      // Anar cap al botó de pausa no arrossega la peça: al seu voltant, el gest es manté.
+      const r = pausa?.getBoundingClientRect();
+      const radi = e.pointerType === "mouse" ? 130 : 40;
+      if (r?.width && Math.hypot(e.clientX - r.x - r.width / 2, e.clientY - r.y - r.height / 2) < radi) {
+        return;
+      }
+      gest = limita((e.clientX / innerWidth) * 2 - 1, -1, 1);
+      alt = limita((e.clientY / innerHeight) * 2 - 1, -1, 1);
+      demana();
+    };
+    const deixa = () => {
+      gest = 0;
+      alt = 0;
+      demana();
+    };
+    escenari.addEventListener("pointermove", segueix);
+    escenari.addEventListener("pointerleave", deixa);
+    escenari.addEventListener("pointercancel", deixa);
+    escenari.addEventListener("pointerup", (e) => {
+      if (e.pointerType !== "mouse") deixa();
+    });
+    // Un toc a la peça la fa vibrar.
+    escenari.addEventListener("click", (e) => {
+      if ((e.target as Element).closest("a, button")) return;
+      const r = llenc.getBoundingClientRect();
+      const dx = (e.clientX - r.left) / r.width - 0.5;
+      const dy = (e.clientY - r.top) / r.height - 0.5;
+      if (Math.hypot(dx, dy) > 0.36) return;
+      sona(dy - dx * 0.4 < 0 ? "metall" : "vidre");
+      if (!viva || aturada) return;
+      vToc += dx < 0 ? -80 : 80;
+      demana();
+    });
+
+    /* Baixada: l'esquelet primer, després el gir de la portada si s'hi és, i la resta
+       cada cop més fina, començant per on s'és. */
+    const seguent = () => {
+      let millor = -1;
+      let punts = Infinity;
+      for (let i = 0; i < FOTOGRAMES; i++) {
+        if (demanats.has(i)) continue;
+        const aProp = i <= COBERTA && lluny < 1;
+        // Els veïns del repòs van davant de tot: sense ells no s'arrenca.
+        const vei = i % 2 === 0 && Math.abs(i - MOMENTS.repos) <= 4;
+        const nivell = vei ? -4 : i % 2 === 0 && aProp ? -2 : esquelet(i) ? 0 : aProp || i % 4 === 0 ? 5 : i % 2 === 0 ? 6 : 7;
+        const p = nivell * 20 + Math.abs(i - (viva ? x : MOMENTS.repos));
+        if (p < punts) [millor, punts] = [i, p];
+      }
+      return millor;
+    };
+    let baixant = false;
+    let reintents = 0;
+    let creacio: ReturnType<typeof creaPintor> | undefined;
+    const baixa = async () => {
+      if (baixant || !actiu) return;
+      baixant = true;
+      let falla = false;
+      const cua = async () => {
+        for (let i = seguent(); i >= 0 && actiu && !falla; i = seguent()) {
+          demanats.add(i);
+          try {
+            const r = await fetch(fitxer(mida, i));
+            if (!r.ok) throw new Error();
+            baixats[i] = await r.blob();
+            demana();
+          } catch {
+            demanats.delete(i);
+            falla = true;
+          }
+        }
+      };
+      const tot = Promise.all([cua(), cua(), cua(), cua()]);
+      if (!creacio) {
+        creacio = creaPintor(canvas, MIDES[mida], (nou) => {
+          pintor = nou;
+          pintat = "";
+          demana();
+        });
+        pintor = await creacio;
+      }
+      demana();
+      await tot;
+      baixant = false;
+      // Una xarxa que falla, o una navegació a mitges, no deixa la peça quieta per sempre.
+      if (falla && actiu && reintents < 4) setTimeout(baixa, 1500 * ++reintents);
+    };
+
+    const engega = () => {
+      if (actiu || calma()) return;
+      actiu = true;
+      mesura();
+      // Quan la imatge fixa ja hi és, sense esperar la resta de la pàgina.
+      const foto = llenc.querySelector("img");
+      if (!foto || foto.complete) baixa();
+      else {
+        foto.addEventListener("load", baixa, { once: true });
+        foto.addEventListener("error", baixa, { once: true });
+        setTimeout(baixa, 3000);
+      }
+    };
+    /** Torna a la pàgina estàtica: imatge fixa i les quatre etapes en llista. */
+    const atura = () => {
+      if (!actiu) return;
+      actiu = viva = false;
+      adorm();
+      if (pausa) pausa.hidden = true;
+      fase = ritme = 0;
+      congelat = MOMENTS.repos;
+      frenat = false;
+      x = segui = MOMENTS.repos;
+      vSegui = toc = vToc = gest = alt = girX = girY = 0;
+      etapa = -1;
+      pintat = "";
+      pintor?.canvas.classList.remove("viu");
+      escenari.classList.remove("relleu");
+      inici.classList.remove("fora");
+      etapes.forEach((e) => e.classList.remove("activa"));
+      for (const nom of ["--inici", "--tram"]) escenari.style.removeProperty(nom);
+      for (const nom of ["--px", "--py"]) llenc.style.removeProperty(nom);
+    };
+    engega();
+    quiet.addEventListener("change", () => (calma() ? atura() : engega()));
+  }
+</script>

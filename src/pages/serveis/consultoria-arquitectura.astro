@@ -1,0 +1,67 @@
+---
+import Bloc from "../../components/Bloc.astro";
+import Escena from "../../components/Escena.astro";
+import Servei from "../../layouts/Servei.astro";
+---
+
+<Servei slug="consultoria-arquitectura">
+  <Escena
+    linies={[
+      ["Client", "L’equip vol partir el programa en vint serveis petits."],
+      ["Compila", "Quants sou per mantenir-los?"],
+      ["Client", "Tres."],
+      ["Compila", "Doncs fem-ne un de sol, ben endreçat per dins. Si mai cal separar-ne una part, sabrem per on tallar."],
+    ]}
+  />
+
+  <Bloc titol="Les decisions cares es prenen al principi.">
+    <p>
+      On es guarden les dades, com es divideix el sistema i de quins serveis externs dependràs
+      costen poc de canviar sobre el paper. Quan ja hi ha clients a dins, costen molt més.
+    </p>
+    <p>
+      Ens asseiem amb qui coneix el negoci i amb qui programa, si ja teniu equip o proveïdor. Mirem
+      què hi ha, què ha de venir i quina és la solució més senzilla que ho aguanta.
+    </p>
+  </Bloc>
+
+  <Bloc titol="Una decisió, per escrit" ample>
+    <p class="mono">Exemple inventat · nota de decisió</p>
+    <dl class="fitxa">
+      <dt>Decisió</dt>
+      <dd class="gran">Un sol programa, amb les parts ben separades per dins.</dd>
+      <dt>Context</dt>
+      <dd>Hi treballen tres persones i el producte encara canvia sovint.</dd>
+      <dt>Què hem descartat</dt>
+      <dd>Vint serveis independents. Cada un s’ha de publicar, vigilar i entendre per separat.</dd>
+      <dt>Què acceptem</dt>
+      <dd>Si una part creix molt, més endavant caldrà treure-la a fora.</dd>
+      <dt>Quan ho revisem</dt>
+      <dd>Quan hi hagi un segon equip, o quan una part necessiti molta més capacitat que la resta.</dd>
+    </dl>
+    <p>
+      Així, qui arribi d’aquí a dos anys sabrà què es va decidir i també per què.
+    </p>
+  </Bloc>
+
+  <Bloc titol="Què et quedes">
+    <ul class="llista">
+      <li>Un mapa del que tens ara, amb els punts fràgils marcats.</li>
+      <li>El disseny proposat: peces, dades, accessos i què passa quan una part falla.</li>
+      <li>Les decisions importants, escrites com la de l’exemple.</li>
+      <li>Una idea dels costos que es repetiran cada mes.</li>
+      <li>Un pla per etapes que no obligui a aturar la feina de cada dia.</li>
+    </ul>
+  </Bloc>
+
+  <Bloc titol="Un plànol no és l’obra.">
+    <p>
+      El pot construir el teu equip, un altre proveïdor o nosaltres. Està escrit perquè serveixi en
+      tots tres casos.
+    </p>
+    <p>
+      Si el que has de decidir és quina eina comprar o quin pressupost acceptar, et serà més útil
+      una <a href="/serveis/consultoria-tecnologica/">segona opinió</a>.
+    </p>
+  </Bloc>
+</Servei>

@@ -1,0 +1,332 @@
+/* La portada: l'escultura es queda fixa i els textos es relleven al seu costat. */
+/* La peça i els textos comparteixen cel·la: així la peça s'atura on acaba el tram. */
+.escenari {
+  position: relative;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  margin-top: -76px;
+  overflow-x: clip;
+  touch-action: pan-y;
+}
+.peca,
+.recorregut {
+  grid-area: 1 / 1;
+}
+.peca {
+  position: relative;
+  align-self: start;
+  height: 100vh;
+  height: 100svh;
+  overflow: clip;
+  pointer-events: none;
+}
+.relleu .peca {
+  position: sticky;
+  top: 0;
+}
+.peca-llenc {
+  --px: 0px;
+  --py: 0px;
+  position: absolute;
+  /* Una mica avall: la peça no toca el menú i l'ombra respira a sota. */
+  top: 54%;
+  right: -3vw;
+  width: min(104vh, 66vw);
+  width: min(104svh, 66vw);
+  aspect-ratio: 1;
+  transform: translate3d(var(--px), calc(-50% + var(--py)), 0);
+}
+.peca-llenc img,
+.peca-llenc canvas {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+}
+.peca-llenc canvas {
+  visibility: hidden;
+}
+.peca-llenc canvas.viu {
+  visibility: visible;
+}
+
+.inici,
+.etapes {
+  position: relative;
+  z-index: 1;
+  padding: 0 var(--marge);
+}
+.inici {
+  display: flex;
+  align-items: center;
+  min-height: 100vh;
+  min-height: 100svh;
+  padding-top: 76px;
+  padding-bottom: 4vh;
+}
+.inici h1 {
+  margin-top: clamp(14px, 2.4vh, 26px);
+  font-size: clamp(3.4rem, min(7.9vw, 14.5vh), 10.5rem);
+  letter-spacing: -0.035em;
+  line-height: 0.94;
+}
+.inici h1 span {
+  display: block;
+  width: fit-content;
+}
+/* La cua de la «g» i el punt de la «i» necessiten aire propi. */
+.inici h1 span:first-child {
+  margin-bottom: 0.1em;
+}
+.inici h1 em {
+  font-size: 1.12em;
+}
+.inici-entrada {
+  max-width: min(37vw, 30rem);
+  margin-top: clamp(18px, 3.4vh, 36px);
+  line-height: 1.45;
+}
+.inici .accions {
+  margin-top: clamp(18px, 3.2vh, 34px);
+}
+
+/* Sense JavaScript les etapes són una llista normal, sota la peça. */
+.etapa {
+  padding: 28px 0;
+}
+/*
+  Amb JavaScript (classe «relleu»), els quatre textos ocupen una mateixa àrea fixa
+  des de l'inici i només n'hi ha un d'actiu. L'alçada del tram la posa Escultura.astro.
+*/
+.relleu .etapes {
+  height: var(--tram);
+  margin-top: calc(-1 * var(--inici));
+  pointer-events: none;
+}
+.relleu .etapes ol {
+  position: sticky;
+  top: 0;
+  display: grid;
+  height: 100vh;
+  height: 100svh;
+}
+.relleu .etapa {
+  grid-area: 1 / 1;
+  display: flex;
+  align-items: center;
+  padding: 0;
+}
+.relleu .inici-text,
+.relleu .etapa-text {
+  transition: opacity 0.18s;
+}
+.relleu .etapa-text {
+  opacity: 0;
+}
+.relleu .etapa.activa .etapa-text {
+  opacity: 1;
+  transition: opacity 0.3s 0.12s;
+}
+.relleu .inici-text.fora {
+  opacity: 0;
+  pointer-events: none;
+}
+@media print {
+  .relleu .etapes,
+  .relleu .etapes ol {
+    position: static;
+    display: block;
+    height: auto;
+    margin: 0;
+  }
+  .relleu .etapa .etapa-text,
+  .relleu .inici-text.fora {
+    opacity: 1;
+  }
+}
+.etapa-text {
+  width: min(36vw, 38rem);
+}
+.etapa h3 {
+  margin: 14px 0 18px;
+  font: italic 400 clamp(3rem, 6.2vw, 7.5rem) / 0.95 var(--veu);
+  letter-spacing: -0.015em;
+  text-wrap: balance;
+}
+.etapa-text > p:last-child {
+  max-width: 26rem;
+}
+
+/* Les nou portes */
+.necessitats {
+  position: relative;
+  padding: var(--aire) var(--marge);
+}
+.necessitats h2 {
+  font-size: clamp(2.8rem, 7.4vw, 8.5rem);
+}
+.necessitats-grups {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 56px clamp(28px, 4.4vw, 88px);
+  margin-top: clamp(40px, 5.6vw, 104px);
+}
+.necessitat h3 {
+  font: 400 0.8125rem / 1.5 Mono, monospace;
+  letter-spacing: 0;
+}
+.necessitat ul {
+  margin-top: 14px;
+  border-top: 1px solid var(--tinta);
+}
+.necessitat a {
+  display: flex;
+  align-items: center;
+  min-height: clamp(84px, 7.4vw, 128px);
+  border-bottom: 1px solid var(--fil);
+  text-decoration: none;
+}
+.necessitat strong {
+  font-size: clamp(1.3rem, 1.85vw, 2.15rem);
+  font-weight: 600;
+  letter-spacing: -0.018em;
+  line-height: 1.15;
+  text-wrap: balance;
+  text-decoration: underline 2px transparent;
+  text-underline-offset: 0.2em;
+  transition: text-decoration-color 0.2s;
+}
+.necessitat a:hover strong,
+.necessitat a:focus-visible strong {
+  text-decoration-color: var(--vermello);
+}
+
+@media (max-width: 1100px) and (min-width: 821px) {
+  .necessitats-grups {
+    column-gap: 24px;
+  }
+}
+
+@media (max-width: 820px) {
+  /*
+    La peça ocupa el que deixa lliure el text. Dins de la imatge, l'arc comença
+    al 12% i l'ombra acaba al 95%: d'aquí surten el 0.38 i el 0.84.
+  */
+  .escenari {
+    --costat: clamp(240px, 100vh - 435px, min(106vw, 560px));
+    margin-top: -64px;
+  }
+  @supports (height: 100svh) {
+    .escenari {
+      --costat: clamp(240px, 100svh - 435px, min(106vw, 560px));
+    }
+  }
+  .peca-llenc {
+    top: calc(84px + var(--costat) * 0.38);
+    right: auto;
+    left: 50%;
+    width: var(--costat);
+    transform: translate3d(calc(-50% + var(--px)), calc(-50% + var(--py)), 0);
+  }
+  .inici {
+    align-items: flex-end;
+    padding-top: calc(84px + var(--costat) * 0.84);
+    padding-bottom: 20px;
+  }
+  /* A dalt a la dreta, on l'escultura deixa buit: a baix taparia els botons. */
+  body .so {
+    top: 72px;
+    right: 12px;
+    bottom: auto;
+  }
+  .inici h1 {
+    margin-top: 6px;
+    font-size: clamp(2.7rem, min(14.6vw, 9.4vh), 6.5rem);
+  }
+  .inici-entrada {
+    max-width: 34rem;
+    margin-top: 12px;
+    font-size: 1rem;
+    line-height: 1.4;
+  }
+  .inici .accions {
+    flex-wrap: nowrap;
+    justify-content: space-between;
+    max-width: 24rem;
+    margin-top: 14px;
+    gap: 12px;
+  }
+  .inici .accions a {
+    font-size: 0.9375rem;
+    white-space: nowrap;
+  }
+  .inici .boto {
+    padding: 0.8em 1.1em;
+  }
+  .inici .enllac {
+    padding: 12px 0;
+  }
+  /* Just a sota de l'ombra de la peça. */
+  .relleu .etapa {
+    align-items: flex-start;
+    padding-top: calc(100px + var(--costat) * 0.84);
+  }
+  .etapa-text {
+    width: 100%;
+  }
+  .etapa h3 {
+    margin: 6px 0 10px;
+    font-size: clamp(2.7rem, 14vw, 5.5rem);
+  }
+  .necessitats-grups {
+    grid-template-columns: 1fr;
+    gap: 44px;
+  }
+  .necessitat a {
+    min-height: 76px;
+  }
+}
+
+@media (max-width: 374px) {
+  .escenari {
+    --costat: 256px;
+  }
+  .inici {
+    padding-bottom: 12px;
+  }
+  .inici-entrada {
+    margin-top: 10px;
+    font-size: 0.9375rem;
+    line-height: 1.35;
+  }
+  /* Aquí no hi caben de costat: botó a tota l'amplada i enllaç centrat a sota. */
+  .inici .accions {
+    flex-direction: column;
+    align-items: stretch;
+    max-width: none;
+    gap: 0;
+    text-align: center;
+  }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .inici h1 span {
+    animation: puja 0.9s var(--surt) both;
+  }
+  .inici h1 span:nth-child(2) {
+    animation-delay: 0.08s;
+  }
+  .inici h1 span:nth-child(3) {
+    animation-delay: 0.2s;
+  }
+}
+@keyframes puja {
+  from {
+    clip-path: inset(-10% -5% 100% -5%);
+    transform: translateY(0.5em);
+  }
+  to {
+    clip-path: inset(-10% -5% -25% -5%);
+    transform: none;
+  }
+}

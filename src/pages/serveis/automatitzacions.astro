@@ -1,0 +1,97 @@
+---
+import Bloc from "../../components/Bloc.astro";
+import Escena from "../../components/Escena.astro";
+import Servei from "../../layouts/Servei.astro";
+
+const minuts = 15;
+const vegades = 10;
+const setmanes = 46;
+const hores = Math.round((minuts * vegades * setmanes) / 60);
+---
+
+<Servei slug="automatitzacions">
+  <Escena
+    linies={[
+      ["Client", "Cada dilluns munto el resum de vendes. Una horeta."],
+      ["Compila", "Què en mires, quan ja el tens?"],
+      ["Client", "Si alguna botiga ha baixat més del compte."],
+      ["Compila", "Doncs potser no et cal el resum. Et cal un avís el dia que passi."],
+    ]}
+  />
+
+  <Bloc titol="Quant de temps hi ha aquí?" ample>
+    <p>
+      Pensa en una feina que repetiu sempre igual. Posa-hi quant dura i quantes vegades la feu entre
+      tots.
+    </p>
+    <div class="calcul" data-calcul data-setmanes={setmanes}>
+      <div class="calcul-camps nomes-js">
+        <label>
+          <span>Minuts cada vegada <output data-minuts>{minuts}</output></span>
+          <input type="range" name="minuts" min="1" max="120" value={minuts} />
+        </label>
+        <label>
+          <span>Vegades per setmana <output data-vegades>{vegades}</output></span>
+          <input type="range" name="vegades" min="1" max="60" value={vegades} />
+        </label>
+      </div>
+      <p class="calcul-total">
+        <strong data-hores>{hores}</strong> hores l’any
+      </p>
+      <p class="petita">
+        Comptem {setmanes} setmanes de feina. El valor inicial correspon a {minuts} minuts, {vegades} vegades
+        per setmana. És el temps que hi dediqueu, no el que promet estalviar cap automatització.
+      </p>
+    </div>
+  </Bloc>
+
+  <Bloc titol="El que deixaríem com està">
+    <ul class="llista">
+      <li>Una feina que es fa dues vegades l’any.</li>
+      <li>Un procés que encara canvieu cada mes.</li>
+      <li>Una trucada que el client agraeix que faci una persona.</li>
+    </ul>
+    <p>
+      Si hi fem servir IA per llegir documents o classificar missatges, de tant en tant
+      s’equivocarà. Decidim amb tu què ha de revisar algú abans de donar-ho per bo.
+    </p>
+  </Bloc>
+
+  <Bloc titol="Què et quedes">
+    <ul class="llista">
+      <li>La feina feta sola, amb les eines que ja teniu quan és possible.</li>
+      <li>Un historial del que ha fet i quan ho ha fet.</li>
+      <li>Un avís si un dia no s’ha pogut fer.</li>
+      <li>Un botó per aturar-la i les instruccions per continuar a mà.</li>
+    </ul>
+  </Bloc>
+
+  <Bloc titol="Abans d’automatitzar">
+    <p>
+      Potser descobrim que hi ha un pas que sobra. Treure’l és més barat que automatitzar-lo, i és
+      el primer que et proposarem.
+    </p>
+    <p>
+      Si el problema és que dos programes no comparteixen les dades, mira també les
+      <a href="/serveis/integracions/">integracions</a>.
+    </p>
+  </Bloc>
+</Servei>
+
+<script>
+  const calcul = document.querySelector<HTMLElement>("[data-calcul]");
+  if (calcul) {
+    const minuts = calcul.querySelector<HTMLInputElement>('[name="minuts"]')!;
+    const vegades = calcul.querySelector<HTMLInputElement>('[name="vegades"]')!;
+    const actualitza = () => {
+      calcul.querySelector("[data-minuts]")!.textContent = minuts.value;
+      calcul.querySelector("[data-vegades]")!.textContent = vegades.value;
+      const total =
+        (minuts.valueAsNumber * vegades.valueAsNumber * Number(calcul.dataset.setmanes)) / 60;
+      calcul.querySelector("[data-hores]")!.textContent = Math.round(total).toLocaleString("ca");
+    };
+    calcul.addEventListener("input", actualitza);
+    // El navegador pot recordar els valors en tornar enrere.
+    actualitza();
+  }
+</script>

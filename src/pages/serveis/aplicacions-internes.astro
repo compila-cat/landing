@@ -1,0 +1,90 @@
+---
+import Bloc from "../../components/Bloc.astro";
+import Escena from "../../components/Escena.astro";
+import Servei from "../../layouts/Servei.astro";
+
+const mirades = [
+  ["Magatzem", "La pestanya groga, si algú l’ha actualitzada.", "Les comandes d’avui, per ordre de sortida."],
+  ["Oficina", "Una columna plena de comentaris.", "Què falta per facturar i qui ho té."],
+  ["Direcció", "Algú que ho sàpiga.", "Què va tard, i des de quan."],
+];
+---
+
+<Servei slug="aplicacions-internes">
+  <Escena
+    linies={[
+      ["Client", "El fitxer es diu «comandes_BO_final_3»."],
+      ["Compila", "I qui té el final_4?"],
+      ["Client", "En principi, ningú."],
+      ["Compila", "Comencem per aquí: un sol lloc on mirar, i que es vegi qui ha canviat què."],
+    ]}
+  />
+
+  <Bloc titol="El mateix negoci, vist per cadascú" ample>
+    <p>
+      Un full ho ensenya tot a tothom. Una aplicació pot ensenyar a cada persona el que li toca fer.
+    </p>
+    <p class="mono">Exemple inventat · seguiment de comandes</p>
+    <table class="taula">
+      <thead>
+        <tr>
+          <th scope="col">Qui</th>
+          <th scope="col">Abans buscava</th>
+          <th scope="col">Ara hi troba</th>
+        </tr>
+      </thead>
+      <tbody>
+        {
+          mirades.map(([qui, abans, ara]) => (
+            <tr>
+              <th scope="row">{qui}</th>
+              <td data-cap="Abans buscava">{abans}</td>
+              <td data-cap="Ara hi troba">
+                <strong>{ara}</strong>
+              </td>
+            </tr>
+          ))
+        }
+      </tbody>
+    </table>
+  </Bloc>
+
+  <Bloc titol="Queda’t amb el full si…">
+    <ul class="llista">
+      <li>el fa servir una sola persona,</li>
+      <li>no s’hi guarden dades delicades,</li>
+      <li>i si es perdés un matí de feina no passaria res.</li>
+    </ul>
+    <p>
+      Quan hi entren unes quantes persones alhora, hi ha dades de clients o una fórmula trencada
+      pot aturar el dia, ja en podem parlar.
+    </p>
+  </Bloc>
+
+  <Bloc titol="Com fem el canvi">
+    <p>
+      Mirem un dia de feina amb qui fa servir el full. Fem primer la part que dona més maldecaps i
+      la proveu amb dades vostres. Quan us hi trobeu bé, passem la informació que ja teniu i deixem
+      el full en mode de lectura.
+    </p>
+  </Bloc>
+
+  <Bloc titol="Què et quedes">
+    <ul class="llista">
+      <li>L’aplicació en marxa, a l’ordinador i al mòbil si us cal.</li>
+      <li>Un accés per persona, amb els permisos que tu decideixis.</li>
+      <li>L’historial de qui ha canviat què.</li>
+      <li>Les dades del full, revisades i importades.</li>
+      <li>Una manera d’exportar-ho tot quan vulgueu.</li>
+    </ul>
+  </Bloc>
+
+  <Bloc titol="Quan no la faríem">
+    <p>
+      Per portar la comptabilitat, les nòmines o el correu ja hi ha programes bons i provats. Fer-los
+      de nou surt car i no us farà millors. En aquests casos, us ajudem a
+      <a href="/serveis/consultoria-tecnologica/">triar-ne un</a> i, si cal, a
+      <a href="/serveis/integracions/">connectar-lo</a>.
+    </p>
+  </Bloc>
+</Servei>

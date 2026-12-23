@@ -1,0 +1,129 @@
+---
+import { Picture } from "astro:assets";
+import coberta from "../../brand/v10/visuals/coberta.png";
+import Bloc from "../components/Bloc.astro";
+import Base from "../layouts/Base.astro";
+
+const fases = [
+  ["Entendre què passa", "Quin problema fa més mal i què s’ha de poder fer.", "Mirem com treballeu avui, amb exemples reals, i ho posem per escrit."],
+  ["Triar per on començar", "Què va primer i quin pressupost hi vols dedicar.", "Proposem una primera versió petita i en detallem el cost i els límits."],
+  ["Fer un prototip", "Si s’entén i si és el que necessitàveu.", "El construïm de pressa, amb ajuda de la IA, i el canviem amb vosaltres."],
+  ["Fer-lo aguantar", "Qui pot veure què, i quines dades cal guardar.", "Hi posem comptes, permisos, còpies, proves i resposta als errors."],
+  ["Posar-lo en marxa", "Quin dia s’obre i qui comença.", "El publiquem, acompanyem l’equip els primers dies i ho deixem documentat."],
+  ["Mantenir-lo", "Què val la pena millorar i què pot esperar.", "Vigilem, actualitzem, corregim i t’expliquem què hem fet."],
+];
+
+const preguntes = [
+  ["Cal tenir el projecte definit?", "No. Amb un exemple de com treballeu avui i què us agradaria millorar ja podem començar. Concretar-ho és part de la feina."],
+  ["Podeu treballar amb les eines que ja tenim?", "Sovint sí. Revisem els accessos, la documentació i les opcions de connexió abans de proposar cap canvi. De vegades n’hi ha prou de connectar dues eines."],
+  ["Amb qui parlarem?", "Amb qui dissenya i programa la solució. Les preguntes tècniques no han de passar per un comercial."],
+  ["Hauré d’aprendre a fer servir la IA?", "No. La fem servir nosaltres quan ajuda a anar més de pressa, i en revisem el resultat. Tu veus prototips, proves i decisions."],
+  ["I si després volem continuar amb algú altre?", "Per això acordem des del principi com es lliuren el codi, els accessos i la documentació."],
+];
+---
+
+<Base
+  titol="Com treballem: procés, preu i propietat del codi | Compila"
+  descripcio="Què decideixes tu i de què ens ocupem nosaltres, com calculem el pressupost, de qui és el codi i quan fem servir IA o programari lliure."
+>
+  <div class="obertura">
+    <h1>Tu coneixes la feina. Nosaltres fem la part tècnica.</h1>
+    <p class="entrada">
+      Una bona solució surt quan cadascú s’ocupa del que sap. Aquí tens el repartiment sencer, des
+      de la primera conversa fins molt després d’obrir.
+    </p>
+  </div>
+
+  <Picture
+    src={coberta}
+    formats={["avif"]}
+    fallbackFormat="webp"
+    widths={[480, 800, 1200, 1536]}
+    sizes="100vw"
+    loading="eager"
+    class="franja"
+    alt="Dos arcs que encaixen sobre paper: un de gravat en relleu i l’altre ple de vermelló."
+  />
+
+  <Bloc titol="Qui decideix què" ample>
+    <table class="taula">
+      <thead>
+        <tr>
+          <th scope="col">Fase</th>
+          <th scope="col">Tu decideixes</th>
+          <th scope="col">Nosaltres ho fem</th>
+        </tr>
+      </thead>
+      <tbody>
+        {
+          fases.map(([fase, tu, nosaltres]) => (
+            <tr>
+              <th scope="row">{fase}</th>
+              <td data-cap="Tu decideixes">{tu}</td>
+              <td data-cap="Nosaltres ho fem">{nosaltres}</td>
+            </tr>
+          ))
+        }
+      </tbody>
+    </table>
+  </Bloc>
+
+  <Bloc titol="El preu">
+    <p>
+      Fem pressupostos per fases. Separem el que cal per a una primera versió útil del que pot
+      esperar, i així pots començar amb una part assequible.
+    </p>
+    <p>
+      T’avisem abans dels costos que es repeteixen, com l’allotjament, les llicències o el
+      manteniment. Si a mig camí canvia l’abast, en parlem abans de continuar.
+    </p>
+  </Bloc>
+
+  <Bloc titol="El codi">
+    <p>
+      Abans de començar deixem per escrit de qui és el codi i com es lliura, juntament amb els
+      accessos i la documentació. Ha de quedar clar el primer dia, quan tots estem d’acord.
+    </p>
+    <p>
+      Prioritzem el programari lliure quan encaixa, perquè el pots revisar i canviar de mans. I si
+      l’acord ho permet, publiquem parts del que fem perquè serveixin a algú més.
+      <a href="https://github.com/compila-cat">Som a GitHub</a>.
+    </p>
+  </Bloc>
+
+  <Bloc titol="La IA">
+    <p>
+      Ens ajuda a fer prototips, escriure proves i explorar opcions. No decideix qui pot veure les
+      teves dades ni publica canvis pel seu compte. D’això en respon una persona amb qui pots parlar.
+    </p>
+    <p>
+      Si ja has fet una part amb IA, no la llencis. <a href="/serveis/revisio-apps-ia/"
+        >La podem revisar</a
+      > i continuar des d’allà.
+    </p>
+  </Bloc>
+
+  <Bloc titol="La qualitat">
+    <p>
+      Preferim una eina petita que l’equip fa servir cada dia que una de gran que ningú sap canviar.
+      Per això fem poques coses alhora, les provem i deixem escrit per què són com són.
+    </p>
+  </Bloc>
+
+  <Bloc titol="Preguntes que ens fareu">
+    {
+      preguntes.map(([q, a]) => (
+        <details>
+          <summary>{q}</summary>
+          <p>{a}</p>
+        </details>
+      ))
+    }
+  </Bloc>
+
+  <section class="tancament">
+    <h2>En parlem?</h2>
+    <p>Porta un exemple de la feina que et fa perdre temps. Amb això comencem.</p>
+    <a class="tancament-correu" href="/contacte/">Comencem</a>
+  </section>
+</Base>

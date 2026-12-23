@@ -1,0 +1,92 @@
+---
+import Bloc from "../../components/Bloc.astro";
+import Ruta from "../../components/Ruta.astro";
+import { contactePer } from "../../data/contacte";
+import { productes, type Producte } from "../../data/productes";
+import Base from "../../layouts/Base.astro";
+
+// Sense productes no es genera cap pàgina, ni tan sols /productes/.
+export function getStaticPaths() {
+  if (productes.length === 0) return [];
+  return [
+    { params: { slug: undefined }, props: {} },
+    ...productes.map((producte) => ({ params: { slug: producte.slug }, props: { producte } })),
+  ];
+}
+
+interface Props {
+  producte?: Producte;
+}
+const { producte: p } = Astro.props;
+---
+
+{
+  p ? (
+    <Base titol={`${p.nom}: ${p.descriptor} | Compila`} descripcio={p.descripcio}>
+      <div class="obertura">
+        <h1>
+          {p.nom} <small>{p.descriptor}</small>
+        </h1>
+        <p class="entrada">{p.text[0]}</p>
+      </div>
+      {p.text.length > 1 && (
+        <Bloc titol="Per a què serveix">
+          {p.text.slice(1).map((t) => (
+            <p>{t}</p>
+          ))}
+        </Bloc>
+      )}
+      <Bloc titol="Què fa avui">
+        <ul class="llista">
+          {p.fa.map((f) => (
+            <li>{f}</li>
+          ))}
+        </ul>
+      </Bloc>
+      <Bloc titol="Per a què no serveix">
+        <ul class="llista">
+          {p.limits.map((l) => (
+            <li>{l}</li>
+          ))}
+        </ul>
+      </Bloc>
+      <section class="pas">
+        <h2>El vols veure?</h2>
+        <div>
+          <p class="accions">
+            <a class="boto" href={contactePer(p.slug)}>
+              Escriu-nos
+            </a>
+            {p.enllac && (
+              <a class="boto buit" href={p.enllac}>
+                Obre {p.nom}
+              </a>
+            )}
+            {p.codi && (
+              <a class="boto buit" href={p.codi}>
+                Mira’n el codi
+              </a>
+            )}
+          </p>
+        </div>
+      </section>
+    </Base>
+  ) : (
+    <Base
+      titol="Productes propis | Compila"
+      descripcio="Eines fetes i mantingudes per Compila que ja es poden fer servir: què fan, per a qui són i quins límits tenen."
+    >
+      <div class="obertura">
+        <h1>Ja ho tenim fet.</h1>
+        <p class="entrada">Eines nostres que ja es poden fer servir.</p>
+      </div>
+      <section class="portes">
+        <ul class="rutes">
+          {productes.map((x) => (
+            <Ruta href={`/productes/${x.slug}/`} frase={x.situacio} nom={x.nom} descriptor={x.descriptor} />
+          ))}
+        </ul>
+      </section>
+    </Base>
+  )
+}

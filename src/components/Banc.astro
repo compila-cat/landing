@@ -1,0 +1,179 @@
+---
+import { contactePer } from "../data/contacte";
+import { servei } from "../data/serveis";
+
+const s = servei("revisio-apps-ia");
+
+/**
+ * El banc de proves. Es compten casos ben resolts, no clients que "arriben":
+ * que algú no pugui obrir una comanda aliena també és un cas ben resolt.
+ * `x` és el punt on s'atura cada línia, en percentatge.
+ */
+const casos = [
+  { grup: "guio", x: 100, text: "Fa el mateix que a la demo", be: "Rep la comanda" },
+  { grup: "dades", x: 58, text: "Toca «Paga» dues vegades", mal: "Li cobren dos cops", be: "Li cobren un sol cop" },
+  { grup: "permisos", x: 31, text: "Obre la comanda d’un altre", mal: "La veu sencera", be: "No la pot veure" },
+  { grup: "guio", x: 100, text: "Compra tres coses i paga", be: "Rep la comanda" },
+  { grup: "fallades", x: 72, text: "Perd la cobertura pagant", mal: "Ha de tornar a començar", be: "Continua on era" },
+  { grup: "dades", x: 44, text: "Dos volen l’última unitat", mal: "Se’n venen dues", be: "Se’n ven una" },
+  { grup: "permisos", x: 24, text: "Deixa el compte obert a la feina", mal: "Continua obert", be: "El tanca des del mòbil" },
+  { grup: "guio", x: 100, text: "Compra a les onze de la nit", be: "Rep la comanda" },
+  { grup: "fallades", x: 64, text: "Paga quan el banc no respon", mal: "No sap si ha pagat", be: "Sap que està pendent" },
+  { grup: "dades", x: 80, text: "Demana una factura antiga", mal: "No hi és", be: "La troba" },
+  { grup: "manteniment", x: 36, text: "Torna amb un mòbil nou", mal: "La pantalla no va bé", be: "Hi compra com sempre" },
+  { grup: "imprevist", x: 50, text: "Fa el que no esperava ningú", mal: "No se n’assabenta ningú", be: "Ens arriba l’avís" },
+];
+
+const parts = [
+  {
+    clau: "permisos",
+    nom: "Comptes i permisos",
+    tu: "Qui pot veure i canviar cada cosa.",
+    nosaltres: "Ho apliquem a cada pantalla i a cada dada.",
+  },
+  {
+    clau: "dades",
+    nom: "Dades",
+    tu: "Què cal guardar, i fins quan.",
+    nosaltres: "Evitem duplicats i provem que les còpies es recuperen.",
+  },
+  {
+    clau: "fallades",
+    nom: "Fallades",
+    tu: "Què ha de veure el client quan res no respon.",
+    nosaltres: "Desem cada pas perquè pugui continuar.",
+  },
+  {
+    clau: "manteniment",
+    nom: "Manteniment",
+    tu: "Què va primer i què pot esperar.",
+    nosaltres: "Actualitzem, provem els canvis i vigilem els avisos.",
+  },
+];
+
+const inicials = casos.filter((c) => c.grup === "guio").length;
+---
+
+<div class="banc" data-banc>
+  <div class="control">
+    <p class="marcador" role="status">
+      <span class="marcador-xifra" data-xifra>{inicials}</span>
+      <span>de {casos.length} casos<br /> ben resolts</span>
+    </p>
+    <div class="nomes-js">
+      <p class="ordre" id="ordre">Toca el que ens vols delegar:</p>
+      <div class="claus" role="group" aria-labelledby="ordre">
+        {
+          parts.map((p) => (
+            <button type="button" class="clau" aria-pressed="false" data-clau={p.clau}>
+              <span class="clau-signe" aria-hidden="true" />
+              {p.nom}
+            </button>
+          ))
+        }
+      </div>
+    </div>
+    <div class="notes" aria-live="polite">
+      <p class="nota ara nomes-js" data-nota="cap">
+        A la demo tot anava bé. Amb clients, només surten bé els tres casos que ja havíeu provat.
+      </p>
+      {
+        parts.map((p) => (
+          <div class="nota" data-nota={p.clau}>
+            <p class="sense-js">
+              <strong>{p.nom}</strong>
+            </p>
+            <p>
+              <strong>Tu decideixes.</strong> {p.tu}
+            </p>
+            <p>
+              <strong>Nosaltres ho fem.</strong> {p.nosaltres}
+            </p>
+          </div>
+        ))
+      }
+      <div class="nota" data-nota="final">
+        <p>
+          <strong>Per què no dotze?</strong> Sempre hi ha un cas que ningú no havia previst. Ara, almenys,
+          ens arriba l’avís i el podem corregir.
+        </p>
+        <p><a class="boto" href={contactePer(s.slug)}>Fem-ho amb la teva app</a></p>
+      </div>
+    </div>
+  </div>
+
+  <ol class="files" data-files>
+    {
+      casos.map((c, i) => (
+        <li
+          class:list={["fila", { resolt: c.grup === "guio", guio: c.grup === "guio" }]}
+          data-grup={c.grup}
+          data-be={c.be}
+          data-mal={c.mal}
+          style={`--x:${c.x}%;--i:${i}`}
+        >
+          <span class="fila-text">{c.text}</span>
+          <span class="fila-via" aria-hidden="true">
+            <i class="abans" />
+            <i class="cau" />
+            <i class="despres" />
+            <i class="fi" />
+          </span>
+          <span class="fila-resultat">{c.mal ?? c.be}</span>
+        </li>
+      ))
+    }
+  </ol>
+</div>
+
+<script>
+  const banc = document.querySelector<HTMLElement>("[data-banc]");
+
+  if (banc) {
+    const claus = [...banc.querySelectorAll<HTMLButtonElement>("[data-clau]")];
+    const files = [...banc.querySelectorAll<HTMLElement>("[data-grup]")];
+    const notes = [...banc.querySelectorAll<HTMLElement>("[data-nota]")];
+    const xifra = banc.querySelector<HTMLElement>("[data-xifra]")!;
+    const llista = banc.querySelector<HTMLElement>("[data-files]")!;
+    // En ordre: la nota visible és la de l'última part delegada.
+    const delegades: string[] = [];
+
+    const pinta = () => {
+      let resolts = 0;
+      for (const fila of files) {
+        const { grup, be, mal } = fila.dataset;
+        const resolt = grup === "guio" || delegades.includes(grup!);
+        const avisa = grup === "imprevist" && delegades.includes("manteniment");
+        fila.classList.toggle("resolt", resolt);
+        fila.classList.toggle("avisa", avisa);
+        fila.querySelector(".fila-resultat")!.textContent = (resolt || avisa ? be : mal) ?? "";
+        if (resolt) resolts++;
+      }
+      xifra.textContent = String(resolts);
+      const visible =
+        delegades.length === claus.length ? "final" : (delegades[delegades.length - 1] ?? "cap");
+      notes.forEach((n) => n.classList.toggle("ara", n.dataset.nota === visible));
+    };
+
+    claus.forEach((boto) =>
+      boto.addEventListener("click", () => {
+        const clau = boto.dataset.clau!;
+        const posicio = delegades.indexOf(clau);
+        if (posicio === -1) delegades.push(clau);
+        else delegades.splice(posicio, 1);
+        boto.setAttribute("aria-pressed", String(posicio === -1));
+        pinta();
+      }),
+    );
+
+    const observador = new IntersectionObserver(
+      (entrades) => {
+        if (!entrades.some((e) => e.isIntersecting)) return;
+        llista.classList.add("vist");
+        observador.disconnect();
+      },
+      { threshold: 0.1 },
+    );
+    observador.observe(llista);
+  }
+</script>

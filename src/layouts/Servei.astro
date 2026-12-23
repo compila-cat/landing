@@ -1,0 +1,68 @@
+---
+import Dibuix from "../components/Dibuix.astro";
+import Ruta from "../components/Ruta.astro";
+import { contactePer } from "../data/contacte";
+import { servei } from "../data/serveis";
+import Base from "./Base.astro";
+
+interface Props {
+  slug: string;
+}
+const s = servei(Astro.props.slug);
+const url = new URL(`/serveis/${s.slug}/`, Astro.site).href;
+---
+
+<Base
+  titol={s.titol}
+  descripcio={s.descripcio}
+  dades={{
+    "@type": "Service",
+    name: s.descriptor,
+    alternateName: s.nom,
+    description: s.descripcio,
+    url,
+    provider: { "@type": "Organization", name: "Compila", url: "https://compila.cat/" },
+  }}
+>
+  <article>
+    <div class="obertura fitxa-cap">
+      <h1>
+        <span class="fitxa-nom" style={`view-transition-name:servei-${s.slug}`}>{s.nom}</span> <small>{s.descriptor}</small>
+      </h1>
+      <div>
+        <p class="entrada">{s.entrada}</p>
+        <p class="accions">
+          <a class="boto" href={contactePer(s.slug)}>{s.pas.replace(/\.$/, "")}</a>
+          <a class="enllac" href="#que-et-quedes">Què et quedes</a>
+        </p>
+      </div>
+    </div>
+    <Dibuix tipus={s.dibuix} viu />
+    <slot />
+  </article>
+
+  <section class="pas">
+    <h2>{s.pas}</h2>
+    <div>
+      <p>Escriu-nos sense preparar res. Si ho saps, ens ajuda que hi posis:</p>
+      <ul>
+        {s.demana.map((d) => <li>{d}</li>)}
+      </ul>
+      <p class="accions">
+        <a class="boto" href={contactePer(s.slug)}>Escriu-nos</a>
+      </p>
+      <p class="petita">Al formulari tornaràs a veure aquests punts.</p>
+    </div>
+  </section>
+
+  <nav class="relacionats" aria-labelledby="relacionats">
+    <h2 id="relacionats">Potser el teu cas és un altre</h2>
+    <ul class="rutes">
+      {
+        s.relacionats.map(servei).map((r) => (
+          <Ruta href={`/serveis/${r.slug}/`} frase={r.situacio} nom={r.nom} descriptor={r.descriptor} />
+        ))
+      }
+    </ul>
+  </nav>
+</Base>
