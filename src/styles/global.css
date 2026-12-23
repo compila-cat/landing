@@ -1283,10 +1283,17 @@ details p {
 }
 
 @media (max-width: 430px) {
-  /* Logotip i tres enllaços en una sola fila. */
+  /* Símbol i quatre enllaços en una sola fila. */
   .cap {
     gap: 12px;
     font-size: 0.875rem;
+  }
+}
+
+@media (max-width: 340px) {
+  .cap {
+    gap: 10px;
+    font-size: 0.8125rem;
   }
 }
 

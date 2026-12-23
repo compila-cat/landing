@@ -32,6 +32,7 @@ Dues peces que encaixen. L'escultura de la portada són els dos arcs de la marca
 | `src/data/productes.ts` | Productes propis |
 | `src/data/contacte.ts` | Adreça, xarxes, raó social i enllaç a la pàgina de contacte |
 | `src/pages/contacte.astro` | Enllaç `mailto:` amb l’assumpte segons el servei o producte |
+| `src/pages/equip.astro` | Pàgina de l'equip: trajectòries, enllaços a LinkedIn i dades estructurades |
 | `src/pages/serveis/` | Catàleg amb tres diorames (`index.astro`, amb les fotos de `src/assets/escenes/`) i contingut propi de cada servei |
 | `src/components/Escultura.astro` | Moviment de l'escultura amb el desplaçament, el punter i el dit |
 | `src/lib/sequencia.js` | Fotogrames i moments de l'escultura |

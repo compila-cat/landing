@@ -31,6 +31,7 @@ const menu = [
   { href: "/serveis/", text: "Serveis" },
   ...(productes.length ? [{ href: "/productes/", text: "Productes" }] : []),
   { href: "/com-treballem/", text: "Mètode" },
+  { href: "/equip/", text: "Equip" },
 ];
 const actual = (href: string) =>
   cami === href ? "page" : cami.startsWith(href) ? "true" : undefined;
@@ -94,7 +95,7 @@ const actual = (href: string) =>
       <a class="cap-marca" href="/" aria-label="Compila, inici">
         <picture>
           <source
-            media={`(max-width: ${productes.length ? 480 : 374}px)`}
+            media={`(max-width: ${productes.length ? 600 : 480}px)`}
             srcset="/brand/v10/svg/compila-icon-tinta.svg"
             width="34"
             height="34"
@@ -150,6 +151,7 @@ const actual = (href: string) =>
           <li><a href={linkedin}>LinkedIn</a></li>
           <li><a href={github}>GitHub</a></li>
           <li><a href="/com-treballem/">Com treballem</a></li>
+          <li><a href="/equip/">Equip</a></li>
         </ul>
       </nav>
       <p class="peu-legal">{raoSocial}. Aquest web no fa servir galetes ni eines de seguiment.</p>

@@ -10,6 +10,7 @@ export const GET: APIRoute = ({ site }) => {
     ...(productes.length ? ["/productes/"] : []),
     ...productes.map((p) => `/productes/${p.slug}/`),
     "/com-treballem/",
+    "/equip/",
     "/contacte/",
   ];
   const urls = rutes
