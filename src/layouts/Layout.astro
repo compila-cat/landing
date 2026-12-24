@@ -1,7 +1,13 @@
 ---
 import Header from "../components/Header.astro";
-import { services, serviceUrl } from "../data/serveis";
+import So from "../components/So.astro";
+import { adreca, github, linkedin, raoSocial } from "../data/contacte";
+import { projects } from "../data/portfoli";
+import { productes } from "../data/productes";
+import { serveis } from "../data/serveis";
 import "../styles/global.css";
+// Després de global.css: en cas d'empat, dins de .pagina manen aquests estils.
+import "../styles/pagines.css";
 
 interface Props {
   title: string;
@@ -23,11 +29,11 @@ const graph = [
     "@type": "Organization",
     ...organization,
     name: "Compila",
-    legalName: "Compila, Solucions Tecnològiques SL",
+    legalName: raoSocial,
     url: absolute("/"),
     logo: absolute("/brand/v10/icons/icona-512.png"),
-    email: "info@compila.cat",
-    sameAs: ["https://github.com/compila-cat", "https://www.linkedin.com/company/compila-cat/"],
+    email: adreca,
+    sameAs: [github, linkedin],
   },
   { "@type": "WebSite", "@id": absolute("/#website"), name: "Compila", url: absolute("/"), inLanguage: "ca", publisher: organization },
   { "@type": "WebPage", "@id": canonical, url: canonical, name: title, description, inLanguage: "ca", isPartOf: { "@id": absolute("/#website") } },
@@ -72,6 +78,9 @@ const json = JSON.stringify({ "@context": "https://schema.org", "@graph": graph 
     <meta property="og:image:width" content="1200" />
     <meta property="og:image:height" content="630" />
     <meta name="twitter:card" content="summary_large_image" />
+    <script is:inline>
+      document.documentElement.classList.add("js");
+    </script>
     <script is:inline type="application/ld+json" set:html={json} />
     <slot name="head" />
   </head>
@@ -84,22 +93,25 @@ const json = JSON.stringify({ "@context": "https://schema.org", "@graph": graph 
       <div class="wrap footer-row">
         <nav aria-label="Serveis">
           <ul role="list">
-            {services.map((service) => <li><a href={serviceUrl(service)}>{service.name}</a></li>)}
+            {serveis.map((s) => <li><a href={`/serveis/${s.slug}/`}>{s.curt}</a></li>)}
           </ul>
         </nav>
         <ul role="list">
-          <li><a href="/portfoli/">Portfoli</a></li>
+          {productes.length > 0 && <li><a href="/productes/">Productes</a></li>}
+          {projects.length > 0 && <li><a href="/portfoli/">Portfoli</a></li>}
+          <li><a href="/com-treballem/">Com treballem</a></li>
           <li><a href="/equip/">Equip</a></li>
           <li><a href="/contacte/">Contacte</a></li>
         </ul>
         <ul role="list">
-          <li><a href="mailto:info@compila.cat">info@compila.cat</a></li>
-          <li><a href="https://github.com/compila-cat" rel="noreferrer" target="_blank">GitHub</a></li>
-          <li><a href="https://www.linkedin.com/company/compila-cat/" rel="noreferrer" target="_blank">LinkedIn</a></li>
+          <li><a href={`mailto:${adreca}`}>{adreca}</a></li>
+          <li><a href={github} rel="noreferrer" target="_blank">GitHub</a></li>
+          <li><a href={linkedin} rel="noreferrer" target="_blank">LinkedIn</a></li>
         </ul>
-        <p>Compila, Solucions Tecnològiques SL</p>
+        <p>{raoSocial}. Aquest web no fa servir galetes ni eines de seguiment.</p>
       </div>
     </footer>
+    <So />
 
     <script>
       // Un enllaç cap al formulari pot portar la necessitat ja triada.

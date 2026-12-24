@@ -1,185 +1,258 @@
-export type Service = {
-  slug: string;
-  name: string;
-  /** Frase curta de les llistes. */
-  text: string;
-  /** Opció del formulari que queda triada. */
-  need: string;
-  /** Per als cercadors: fins a uns 60 i 155 caràcters. */
-  title: string;
-  description: string;
-  heading: string;
-  lead: string;
-  tiles: string[];
-  items: { name: string; text: string }[];
-  questions: { q: string; a: string }[];
-};
+export type Dibuix =
+  | "revisio"
+  | "mvp"
+  | "arquitectura"
+  | "integracions"
+  | "automatitzacions"
+  | "internes"
+  | "web"
+  | "manteniment"
+  | "opinio";
 
-export const services: Service[] = [
+export interface Servei {
+  slug: string;
+  dibuix: Dibuix;
+  /** Com se'n diu a tot arreu: menú, llistes i títol de la fitxa. */
+  curt: string;
+  /** Què fem, en una línia. */
+  que: string;
+  /** El sobrenom. Només surt a la fitxa, sempre al costat del nom clar. */
+  nom: string;
+  descriptor: string;
+  /** Com ho diria qui té el problema. */
+  situacio: string;
+  titol: string;
+  descripcio: string;
+  entrada: string;
+  /** Primer pas concret, amb el que cal enviar-nos. */
+  pas: string;
+  demana: string[];
+  relacionats: string[];
+}
+
+export const serveis: Servei[] = [
   {
-    slug: "pagines-web",
-    name: "Webs",
-    text: "Clares i ràpides, i les podeu canviar vosaltres sense trucar-nos per cada text.",
-    need: "Una pàgina web",
-    title: "Pàgines web a mida per a empreses | Compila",
-    description:
-      "Pàgines web a mida, ràpides i fàcils de canviar, pensades per sortir bé a Google. Parleu directament amb els enginyers que les fan.",
-    heading: "Pàgines web a mida.",
-    lead: "Clares, ràpides i fàcils de canviar. Dissenyades per a la vostra empresa i per a qui la busca.",
-    tiles: ["Textos", "Idiomes", "Fotos", "Contacte", "Notícies", "Cercador"],
-    items: [
-      { name: "Disseny propi", text: "Fet per a la vostra marca i per al que hi venen a fer els vostres clients." },
-      { name: "Rapidesa", text: "Pàgines lleugeres, que es carreguen bé també des del mòbil i amb poca cobertura." },
-      { name: "Posicionament a Google", text: "Títols, estructura i velocitat treballats des del principi." },
-      { name: "Textos a les vostres mans", text: "Canvieu textos, fotos i preus sense dependre de nosaltres." },
+    slug: "revisio-apps-ia",
+    dibuix: "revisio",
+    curt: "Revisió d’apps fetes amb IA",
+    que: "Trobem què cal arreglar abans que hi entrin clients.",
+    nom: "Assaig general",
+    descriptor: "Revisió d’aplicacions creades amb IA",
+    situacio: "Tinc una app feta amb IA i no sé si la puc obrir.",
+    titol: "Revisió d’apps creades amb IA abans d’obrir-les | Compila",
+    descripcio:
+      "Provem la teva app feta amb IA com ho faran els clients i et diem què cal arreglar abans d’obrir-la, en quin ordre i què ja està bé.",
+    entrada:
+      "Has fet una app amb IA i a tu et funciona. Abans que hi entrin clients, la provem com la faran servir ells i et diem què cal arreglar, en quin ordre i què ja està bé.",
+    pas: "Ensenya’ns l’app.",
+    demana: [
+      "Enllaç de l’app",
+      "Amb quina eina està feta",
+      "Qui la farà servir i quines dades hi posarà",
+      "Quan la vols obrir",
     ],
-    questions: [
-      {
-        q: "Quant costa una pàgina web a mida?",
-        a: "Depèn de les pàgines, dels idiomes i del que hagi de fer. Teniu el pressupost abans que comencem.",
-      },
-      {
-        q: "Podrem canviar els textos nosaltres?",
-        a: "Sí. Deixem preparat el que canvieu sovint i us ensenyem a fer-ho.",
-      },
-      {
-        q: "Podem conservar el domini i el que ja surt a Google?",
-        a: "El domini, sí. I redirigim les adreces antigues a les noves per conservar tant com es pugui el posicionament.",
-      },
-    ],
+    relacionats: ["zero-to-mvp", "consultoria-arquitectura", "manteniment"],
   },
   {
-    slug: "aplicacions-internes",
-    name: "Eines internes",
-    text: "Només amb les funcions que feu servir: pressupostos, estocs, reserves o torns.",
-    need: "Una aplicació interna",
-    title: "Aplicacions internes a mida per a empreses | Compila",
-    description:
-      "Programari de gestió a mida per a pressupostos, comandes, estocs, reserves o torns. Només amb les funcions que l’equip fa servir.",
-    heading: "Aplicacions internes a mida.",
-    lead: "Només les funcions que us calen, amb els mateixos noms que ja feu servir a l’equip.",
-    tiles: ["Comandes", "Estoc", "Torns", "Reserves", "Clients", "Factures"],
-    items: [
-      { name: "Pressupostos i comandes", text: "Del primer preu a l’encàrrec tancat, amb les vostres tarifes i condicions." },
-      { name: "Estocs i magatzem", text: "Què hi ha, on és i quan cal tornar-ne a demanar." },
-      { name: "Reserves i torns", text: "Qui ve, quan i amb qui, a la vista de tot l’equip." },
-      { name: "Permisos per persona", text: "Cadascú veu i canvia el que li pertoca." },
+    slug: "zero-to-mvp",
+    dibuix: "mvp",
+    curt: "Zero to MVP",
+    que: "De la idea a una primera versió en marxa.",
+    nom: "Zero to MVP",
+    descriptor: "De la idea a una primera versió en marxa",
+    situacio: "Tinc una idea i vull que algú la faci servir aviat.",
+    titol: "Zero to MVP: de la idea a la primera versió | Compila",
+    descripcio:
+      "T’ajudem a triar la versió més petita que algú pot fer servir de debò, la construïm i la posem en marxa amb els primers usuaris.",
+    entrada:
+      "Un MVP és la versió més petita que algú pot fer servir de debò. T’ajudem a triar-la, la construïm i la posem en marxa amb els primers usuaris.",
+    pas: "Explica’ns la idea en tres línies.",
+    demana: [
+      "Què vols que la gent pugui fer",
+      "Qui serien els primers usuaris",
+      "Què tens fet fins ara",
+      "Si hi ha una data important",
     ],
-    questions: [
-      {
-        q: "Per on es comença?",
-        a: "Per una sola tasca, la que més us convingui. Quan ja la feu servir, hi afegim la següent.",
-      },
-      {
-        q: "Funcionarà al mòbil?",
-        a: "Sí, si l’equip hi treballa. S’obre des del navegador, sense instal·lar res.",
-      },
-      {
-        q: "Podem passar-hi les dades que ja tenim?",
-        a: "Normalment, sí. Mirem en quin format les teniu i ho incloem al pressupost.",
-      },
-      {
-        q: "Quant costa una aplicació a mida?",
-        a: "Depèn de les funcions. Per això comencem amb una primera versió petita, amb el preu tancat abans de construir-la.",
-      },
+    relacionats: ["revisio-apps-ia", "consultoria-arquitectura", "manteniment"],
+  },
+  {
+    slug: "consultoria-arquitectura",
+    dibuix: "arquitectura",
+    curt: "Arquitectura de programari",
+    que: "Decidim com es construeix abans de començar.",
+    nom: "El plànol",
+    descriptor: "Consultoria d’arquitectura de programari",
+    situacio: "Hem de decidir com ho construïm abans de començar.",
+    titol: "Consultoria d’arquitectura de programari | Compila",
+    descripcio:
+      "Dibuixem com han d’encaixar les peces del teu programari: dades, serveis, fallades i costos. Amb decisions escrites i un pla per etapes.",
+    entrada:
+      "Abans de construir o d’ampliar, dibuixem com han d’encaixar les peces: on viuen les dades, què parla amb què, què passa si una part cau i què costarà mantenir-ho.",
+    pas: "Explica’ns què heu de decidir.",
+    demana: [
+      "Què fa el sistema, o què ha de fer",
+      "Quantes persones hi treballen",
+      "Quina decisió teniu pendent",
+      "Què us fa patir més",
     ],
+    relacionats: ["consultoria-tecnologica", "integracions", "zero-to-mvp"],
   },
   {
     slug: "integracions",
-    name: "Integracions",
-    text: "Connectem els programes que ja teniu, encara que no vinguin preparats per entendre’s.",
-    need: "Connectar programes",
-    title: "Integració de programes i automatitzacions | Compila",
-    description:
-      "Connectem la botiga, la facturació, el correu i els fulls de càlcul que ja feu servir. Integracions i automatitzacions a mida per a empreses.",
-    heading: "Integració de programes.",
-    lead: "Connectem els programes que ja teniu, encara que no vinguin preparats per entendre’s.",
-    tiles: ["Botiga", "Correu", "Factures", "Calendari", "Fulls", "Avisos"],
-    items: [
-      { name: "Botiga i facturació", text: "Cada venda arriba a la factura amb el client i els imports que toquen." },
-      { name: "Correu i calendari", text: "Confirmacions, recordatoris i cites que surten soles quan cal." },
-      { name: "Fulls de càlcul", text: "Continueu amb el full de sempre, connectat amb la resta." },
-      { name: "Avisos si s’atura", text: "Si una connexió falla, queda registrat i algú en rep l’avís." },
+    dibuix: "integracions",
+    curt: "Integracions",
+    que: "Els teus programes comparteixen les dades.",
+    nom: "Fil directe",
+    descriptor: "Integracions entre programes i API",
+    situacio: "Els programes que fem servir no es parlen.",
+    titol: "Integracions entre programes i API a mida | Compila",
+    descripcio:
+      "Connectem botiga, facturació, magatzem o CRM perquè cada dada s’escrigui un sol cop. I preparem què passa quan un dels programes no respon.",
+    entrada:
+      "Connectem la botiga, la facturació, el magatzem o el CRM perquè cada dada s’escrigui un sol cop i arribi on ha d’arribar.",
+    pas: "Digue’ns què vols connectar.",
+    demana: [
+      "Quins programes feu servir",
+      "Quina dada copieu a mà",
+      "Cada quan ho feu",
+      "Què passa quan algú s’equivoca",
     ],
-    questions: [
-      {
-        q: "Haurem de canviar de programes?",
-        a: "Treballem amb els que ja teniu. Només us proposarem un canvi si algun no es pot connectar.",
-      },
-      {
-        q: "Quins programes es poden connectar?",
-        a: "Els que tenen una API o deixen importar i exportar dades. Digueu-nos quins feu servir i ho comprovem.",
-      },
-      {
-        q: "Què passa si un dels programes canvia?",
-        a: "Que cal adaptar-hi la connexió. Ho podem incloure al manteniment.",
-      },
-    ],
+    relacionats: ["automatitzacions", "aplicacions-internes", "consultoria-arquitectura"],
   },
   {
-    slug: "prototips-ia",
-    name: "Prototips fets amb IA",
-    text: "En busquem els errors i els corregim abans que els trobin els vostres clients.",
-    need: "Revisar una aplicació",
-    title: "Revisió d’aplicacions fetes amb IA | Compila",
-    description:
-      "Heu fet una aplicació amb IA? En revisem la seguretat, els errors i el codi, i la deixem a punt perquè la facin servir els vostres clients.",
-    heading: "Del prototip amb IA a l’aplicació.",
-    lead: "Heu fet una aplicació amb IA i funciona. Nosaltres la deixem a punt per obrir-la als clients.",
-    tiles: ["Accessos", "Claus", "Proves", "Còpies", "Errors", "Servidor"],
-    items: [
-      { name: "Seguretat", text: "Qui hi pot entrar, què pot veure i on es guarden les claus." },
-      { name: "Errors", text: "Busquem els casos que no surten a les proves i els corregim." },
-      { name: "Codi que s’entén", text: "Endrecem el que calgui perquè s’hi puguin afegir coses amb tranquil·litat." },
-      { name: "Posada en marxa", text: "Servidor, domini, còpies de seguretat i un entorn per provar els canvis." },
+    slug: "automatitzacions",
+    dibuix: "automatitzacions",
+    curt: "Automatitzacions",
+    que: "Les tasques repetides es fan soles, amb agents d’IA quan convé.",
+    nom: "Es fa sol",
+    descriptor: "Automatització de tasques repetitives",
+    situacio: "Cada setmana repetim la mateixa feina a mà.",
+    titol: "Automatització de tasques repetitives | Compila",
+    descripcio:
+      "Automatitzem resums, avisos i tràmits que el teu equip repeteix cada setmana. Calcula quantes hores hi dediqueu i què val la pena automatitzar.",
+    entrada:
+      "Resums, avisos, documents, recordatoris. Si una feina sempre segueix els mateixos passos, la podem deixar feta sense que ningú hi hagi de pensar.",
+    pas: "Descriu-nos la feina, pas a pas.",
+    demana: [
+      "Quina feina repetiu",
+      "Quins passos té",
+      "Quins programes hi intervenen",
+      "Quant de temps us pren",
     ],
-    questions: [
-      {
-        q: "Caldrà tornar a començar?",
-        a: "Primer revisem el que teniu i us diem què es pot aprofitar. Refem només el que surti més a compte refer.",
-      },
-      {
-        q: "Amb quina eina ha d’estar feta?",
-        a: "Amb qualsevol que us deixi treure’n el codi. Si no ho sabeu, ho mirem junts.",
-      },
-      {
-        q: "Podrem continuar fent-hi canvis amb IA?",
-        a: "Sí. Us hi deixem proves automàtiques perquè els canvis no trenquin el que ja funciona.",
-      },
+    relacionats: ["integracions", "aplicacions-internes", "consultoria-tecnologica"],
+  },
+  {
+    slug: "aplicacions-internes",
+    dibuix: "internes",
+    curt: "Aplicacions internes",
+    que: "Una eina a la mida del teu equip, en lloc del full de càlcul.",
+    nom: "Adeu, full de càlcul",
+    descriptor: "Aplicacions internes a mida",
+    situacio: "Ho portem tot en un full de càlcul i ja no dona més de si.",
+    titol: "Aplicacions internes a mida per a empreses | Compila",
+    descripcio:
+      "Una aplicació feta a la mida de com treballa el teu equip: comandes, torns, pressupostos o expedients. Un sol lloc on mirar, amb permisos i historial.",
+    entrada:
+      "Comandes, torns, pressupostos, expedients. Fem una aplicació a la mida de com treballa el teu equip, amb el que el full ja feia bé i sense el que us fa patir.",
+    pas: "Ensenya’ns com ho porteu ara.",
+    demana: [
+      "Què porteu al full de càlcul",
+      "Quantes persones hi entren",
+      "Què s’hi perd o s’hi trenca",
+      "Què voldríeu veure d’un cop d’ull",
     ],
+    relacionats: ["integracions", "automatitzacions", "manteniment"],
+  },
+  {
+    slug: "pagines-web",
+    dibuix: "web",
+    curt: "Pàgines web",
+    que: "Ràpides, clares i fàcils d’actualitzar.",
+    nom: "Porta oberta",
+    descriptor: "Pàgines web ràpides i fàcils d’actualitzar",
+    situacio: "Ens cal un web que puguem actualitzar nosaltres.",
+    titol: "Pàgines web ràpides i fàcils de mantenir | Compila",
+    descripcio:
+      "Webs que expliquen què fas, es carreguen de pressa i el teu equip pot actualitzar. Accessibles, amb el domini i els accessos controlats per tu.",
+    entrada:
+      "Webs que expliquen què fas, es carreguen de pressa i que el teu equip pot actualitzar sense por de trencar res.",
+    pas: "Explica’ns quin web necessites.",
+    demana: [
+      "Web actual, si n’hi ha",
+      "Què hi ha de poder fer la gent",
+      "Què hi voleu canviar sovint",
+      "Quan us cal",
+    ],
+    relacionats: ["integracions", "manteniment", "zero-to-mvp"],
   },
   {
     slug: "manteniment",
-    name: "Manteniment",
-    text: "Ens fem càrrec d’aplicacions en marxa, també de les que va fer un altre equip.",
-    need: "Revisar una aplicació",
-    title: "Manteniment d’aplicacions i pàgines web | Compila",
-    description:
-      "Manteniment d’aplicacions i webs en marxa, també fetes per un altre equip: actualitzacions, còpies de seguretat, avisos i millores.",
-    heading: "Manteniment d’aplicacions i webs.",
-    lead: "Ens fem càrrec d’aplicacions en marxa, també de les que va fer un altre equip.",
-    tiles: ["Versions", "Còpies", "Avisos", "Errors", "Accessos", "Millores"],
-    items: [
-      { name: "Actualitzacions", text: "Versions i pedaços de seguretat al dia, provats abans de publicar-los." },
-      { name: "Còpies de seguretat", text: "I la comprovació que es poden recuperar." },
-      { name: "Vigilància", text: "Avisos si l’aplicació cau o va lenta." },
-      { name: "Millores petites", text: "Canvis i correccions sense obrir un projecte nou cada vegada." },
+    dibuix: "manteniment",
+    curt: "Manteniment",
+    que: "Cuidem programes que ja funcionen, fets per nosaltres o no.",
+    nom: "Seguim aquí",
+    descriptor: "Manteniment i evolució de programari",
+    situacio: "Tenim un programa i ningú que se n’ocupi.",
+    titol: "Manteniment i evolució de programari existent | Compila",
+    descripcio:
+      "Ens ocupem de programari que ja funciona, encara que no l’hàgim fet nosaltres: accessos, còpies, actualitzacions, correccions i millores.",
+    entrada:
+      "Ens ocupem de programes que ja funcionen, els hàgim fet nosaltres o no. Actualitzacions, correccions i millores, amb la feina feta sempre a la vista.",
+    pas: "Explica’ns què tens en marxa.",
+    demana: [
+      "Què fa el programa i qui el fa servir",
+      "Qui el va fer, i quan",
+      "Si teniu el codi i els accessos",
+      "Què us preocupa ara mateix",
     ],
-    questions: [
-      {
-        q: "Agafeu aplicacions que va fer un altre equip?",
-        a: "Sí. Comencem amb una revisió per saber en quin estat són i què cal.",
-      },
-      {
-        q: "En quin horari ateneu?",
-        a: "L’acordem amb vosaltres abans de començar, i també qui us atendrà.",
-      },
-      {
-        q: "Què necessiteu per començar?",
-        a: "Accés al codi i al servidor, i una estona amb qui millor conegui l’aplicació.",
-      },
+    relacionats: ["revisio-apps-ia", "consultoria-arquitectura", "aplicacions-internes"],
+  },
+  {
+    slug: "consultoria-tecnologica",
+    dibuix: "opinio",
+    curt: "Consultoria tecnològica",
+    que: "T’ajudem a triar eines i proveïdors.",
+    nom: "Segona opinió",
+    descriptor: "Consultoria per triar eines i proveïdors",
+    situacio: "Ens han fet una proposta i no sabem si ens convé.",
+    titol: "Consultoria tecnològica: triar eines i proveïdors | Compila",
+    descripcio:
+      "Abans de signar un pressupost o triar una eina, t’ajudem a entendre què compres, de què dependràs i quines alternatives tens.",
+    entrada:
+      "Abans de signar un pressupost, triar una eina o canviar de proveïdor, t’ajudem a entendre què compres, de què dependràs i quines alternatives tens.",
+    pas: "Explica’ns què t’han proposat.",
+    demana: [
+      "Quina decisió has de prendre",
+      "Quines opcions tens sobre la taula",
+      "Quan has de respondre",
+      "Què et fa dubtar",
     ],
+    relacionats: ["consultoria-arquitectura", "aplicacions-internes", "automatitzacions"],
   },
 ];
 
-export const serviceUrl = (service: Service) => `/serveis/${service.slug}/`;
+const enllac = (slug: string) => ({ href: `/serveis/${slug}/`, text: servei(slug).curt });
+
+/** Les nou fitxes, agrupades per necessitat. És l'ordre de la portada i de /serveis/. */
+export const necessitats = [
+  {
+    titol: "Treballar millor",
+    enllacos: ["automatitzacions", "integracions", "aplicacions-internes"].map(enllac),
+  },
+  {
+    titol: "Llançar un projecte",
+    enllacos: ["zero-to-mvp", "revisio-apps-ia", "pagines-web"].map(enllac),
+  },
+  {
+    titol: "Decidir i cuidar",
+    enllacos: ["consultoria-tecnologica", "consultoria-arquitectura", "manteniment"].map(enllac),
+  },
+];
+
+export const slugDe = (href: string) => href.split("/")[2];
+
+export function servei(slug: string): Servei {
+  const trobat = serveis.find((s) => s.slug === slug);
+  if (!trobat) throw new Error(`No hi ha cap servei amb l'slug "${slug}"`);
+  return trobat;
+}

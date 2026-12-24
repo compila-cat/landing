@@ -4,14 +4,14 @@ const needs = [
   "Una aplicació interna",
   "Connectar programes",
   "Revisar una aplicació",
-  "Encara no ho sabem",
+  "Encara no ho sé",
 ];
 ---
 
 <form class="brief" action="mailto:info@compila.cat" method="post" enctype="text/plain">
   <div class="brief-steps">
     <fieldset data-step>
-      <legend tabindex="-1">Què necessiteu?</legend>
+      <legend tabindex="-1">Què necessites?</legend>
       <div class="choices">
         {needs.map((need) => (
           <label class="choice">
@@ -25,15 +25,15 @@ const needs = [
     <fieldset data-step>
       <legend tabindex="-1">Com ho feu ara?</legend>
       <label class="field">
-        <span>Expliqueu-ho com ho faríeu a algú que entra nou a l’equip.</span>
+        <span>Explica-ho com ho faries a algú que entra nou a l’equip.</span>
         <textarea name="situacio" rows="5"></textarea>
       </label>
     </fieldset>
 
     <fieldset data-step>
-      <legend tabindex="-1">Qui sou?</legend>
+      <legend tabindex="-1">Qui ets?</legend>
       <label class="field">
-        <span>El vostre nom</span>
+        <span>El teu nom</span>
         <input type="text" name="nom" autocomplete="name" />
       </label>
       <label class="field">
@@ -50,7 +50,7 @@ const needs = [
     <p class="brief-status" role="status" data-status></p>
   </div>
 
-  <aside class="summary" data-summary hidden aria-label="Resum del que heu escrit">
+  <aside class="summary" data-summary hidden aria-label="Resum del que has escrit">
     <p class="summary-count" data-count></p>
     <dl>
       <div><dt>Necessitat</dt><dd data-out="necessitat"></dd></div>
@@ -59,7 +59,7 @@ const needs = [
       <div><dt>Empresa</dt><dd data-out="empresa"></dd></div>
     </dl>
     <p class="summary-note">
-      Aquesta pàgina no envia res. El missatge surt del vostre correu quan vosaltres vulgueu.
+      Aquesta pàgina no envia res. El missatge surt del teu correu quan tu vulguis.
     </p>
   </aside>
 </form>
@@ -136,7 +136,7 @@ const needs = [
       const need = read()[0][1];
       const subject = need ? `Projecte: ${need}` : "Projecte nou";
       window.location.href = `mailto:${EMAIL}?subject=${encodeURIComponent(subject)}&body=${encodeURIComponent(message())}`;
-      status.textContent = `Si no se us ha obert el correu, copieu el text i envieu-lo a ${EMAIL}.`;
+      status.textContent = `Si no se t’ha obert el correu, copia el text i envia’l a ${EMAIL}.`;
     });
 
     back.addEventListener("click", () => show(current - 1));
@@ -144,15 +144,27 @@ const needs = [
     copy.addEventListener("click", async () => {
       try {
         await navigator.clipboard.writeText(message());
-        status.textContent = `Text copiat. Envieu-lo a ${EMAIL}.`;
+        status.textContent = `Text copiat. Envia’l a ${EMAIL}.`;
       } catch {
-        status.textContent = `No s’ha pogut copiar. Escriviu-nos a ${EMAIL}.`;
+        status.textContent = `No s’ha pogut copiar. Escriu-nos a ${EMAIL}.`;
       }
     });
 
     form.addEventListener("input", save);
 
     restore();
+    // Qui arriba des d'una fitxa (/contacte/?servei=…) ja porta la necessitat triada.
+    const BY_SERVICE: Record<string, string> = {
+      "pagines-web": "Una pàgina web",
+      "aplicacions-internes": "Una aplicació interna",
+      integracions: "Connectar programes",
+      automatitzacions: "Connectar programes",
+      "revisio-apps-ia": "Revisar una aplicació",
+      manteniment: "Revisar una aplicació",
+    };
+    const need = BY_SERVICE[new URLSearchParams(location.search).get("servei") ?? ""];
+    const choice = form.elements.namedItem("necessitat");
+    if (need && choice && "value" in choice) choice.value = need;
     save();
     find("[data-summary]").hidden = false;
     show(0, false);

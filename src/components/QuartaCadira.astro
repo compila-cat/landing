@@ -1,0 +1,183 @@
+---
+// L'ofici compartit de l'equip i el conte de la quarta cadira. Text i dibuix de Roger.
+const cadires = [94, 214, 334, 454];
+---
+
+<div class="pagina">
+  <section class="ofici">
+    <h2>On respondre a temps <em>ho és tot.</em></h2>
+    <div>
+      <p>
+        Tots tres hem treballat en sistemes antidrons que protegeixen infraestructures crítiques en
+        temps real. Allà aprens a pensar què pot fallar abans que falli.
+      </p>
+      <p>
+        Si una actualització falla a mig matí, com tornem enrere sense aturar la feina? Aquesta és
+        la mena de pregunta que ens fem abans de posar el teu programari en marxa.
+      </p>
+    </div>
+  </section>
+
+  <section class="conte">
+    <div class="conte-cap">
+      <h2>La quarta <em>cadira</em></h2>
+      <!-- Tres cadires de Compila en vermelló i la del client en tinta, de cara a la mateixa pantalla. -->
+      <svg class="taula-quatre" viewBox="0 0 640 360" aria-hidden="true" focusable="false">
+        <g class="tinta">
+          <rect x="205" y="16" width="230" height="134" rx="9"></rect>
+          <path d="M320 150v38M280 188h80M40 188h560M66 188v150M574 188v150"></path>
+          <path class="cursor" d="M232 42v22"></path>
+        </g>
+        {
+          cadires.map((x, i) => (
+            <g transform={`translate(${x} 0)`}>
+              <g class:list={["cadira", { teva: i === 3 }]}>
+                <path d="M14 236v30M78 236v30M8 276 0 348M84 276l8 72" />
+                <rect x="0" y="172" width="92" height="66" rx="16" />
+                <rect x="-3" y="262" width="98" height="15" rx="7.5" />
+              </g>
+            </g>
+          ))
+        }
+      </svg>
+    </div>
+    <div class="conte-text">
+      <p class="conte-inici">
+        Si haguéssim d’explicar com neix Compila, dibuixaríem una taula amb quatre cadires.
+      </p>
+      <p>
+        A la primera hi hauria algú que vol saber com encaixa tot. A la segona, algú que busca per
+        on es podria trencar. A la tercera, algú que pregunta qui ho farà servir.
+      </p>
+      <p>
+        Parlarien una bona estona. I tindrien resposta per a gairebé tot, menys per a una cosa: com
+        és un dilluns a la teva feina.
+      </p>
+      <p>
+        Per això la quarta cadira seria buida i una mica enretirada, com es deixa per a qui està a
+        punt d’arribar.
+      </p>
+      <p>
+        Llavors entraries tu. No et faríem seure a l’altra banda de la taula. Ajuntaríem les cadires
+        i miraríem, tots quatre, la mateixa pantalla.
+      </p>
+      <p class="conte-final">I començaríem.</p>
+    </div>
+  </section>
+
+  <section class="tancament">
+    <h2>Seu amb nosaltres.</h2>
+    <p>
+      Explica’ns com és un dilluns a la teva feina. Si abans vols saber com anirà, mira
+      <a class="metode" href="/com-treballem/">com treballem</a>.
+    </p>
+    <a class="tancament-correu" href="/contacte/">Explica’ns el teu cas</a>
+  </section>
+</div>
+
+<style>
+  .ofici,
+  .conte {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+    gap: 28px var(--canal);
+    padding: var(--aire) var(--marge);
+  }
+  .ofici {
+    align-items: end;
+    background: var(--tinta);
+    color: var(--marfil);
+  }
+  .ofici p {
+    max-width: 36rem;
+    font-size: clamp(1.15rem, 1.5vw, 1.7rem);
+    line-height: 1.4;
+  }
+  .ofici p + p {
+    margin-top: 1em;
+  }
+  .conte {
+    background: var(--nacar);
+  }
+  .conte h2 {
+    font-size: clamp(2.7rem, 6vw, 7rem);
+  }
+  .taula-quatre {
+    display: block;
+    width: 100%;
+    max-width: 720px;
+    height: auto;
+    margin-top: clamp(28px, 4vw, 72px);
+    overflow: visible;
+  }
+  .taula-quatre g {
+    fill: none;
+    stroke-width: 2.5;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+  }
+  .taula-quatre .tinta {
+    stroke: var(--tinta);
+  }
+  .taula-quatre .cursor {
+    stroke: var(--vermello);
+    stroke-width: 4;
+  }
+  .taula-quatre .cadira {
+    fill: var(--nacar);
+    stroke: var(--vermello);
+  }
+  .taula-quatre .teva {
+    fill: var(--tinta);
+    stroke: var(--tinta);
+  }
+  .conte-text > p {
+    max-width: 36rem;
+  }
+  .conte-text > p + p {
+    margin-top: 1.1em;
+  }
+  .conte-text .conte-inici {
+    font: italic 400 clamp(1.8rem, 2.7vw, 3.3rem) / 1.14 var(--veu);
+    text-wrap: balance;
+  }
+  .conte-text .conte-final {
+    font: italic 400 clamp(2.4rem, 4vw, 4.8rem) / 1 var(--veu);
+  }
+  .tancament h2 {
+    font-size: clamp(3.6rem, 12vw, 14rem);
+  }
+  .metode {
+    text-decoration-color: currentColor;
+  }
+  .metode:hover {
+    text-decoration-thickness: 3px;
+  }
+  @media (max-width: 820px) {
+    .ofici,
+    .conte {
+      grid-template-columns: minmax(0, 1fr);
+    }
+  }
+  /* La cadira buida s'acosta a les altres mentre es llegeix el conte. */
+  @media screen and (prefers-reduced-motion: no-preference) {
+    @supports (animation-timeline: view()) {
+      .taula-quatre {
+        view-timeline: --taula block;
+      }
+      .taula-quatre .teva {
+        animation: acosta linear both;
+        animation-timeline: --taula;
+        animation-range: cover 30% cover 62%;
+      }
+    }
+  }
+  @keyframes acosta {
+    from {
+      transform: translate(84px, 8px);
+    }
+    to {
+      transform: none;
+    }
+  }
+</style>

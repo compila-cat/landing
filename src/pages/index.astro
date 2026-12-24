@@ -1,38 +1,56 @@
 ---
-import { Image } from "astro:assets";
+import { Image, Picture } from "astro:assets";
 import nit from "../../brand/v10/visuals/nit.png";
+import proximitat from "../../brand/v10/visuals/proximitat.png";
+import Bloc from "../components/Bloc.astro";
 import Contact from "../components/Contact.astro";
 import Custom from "../components/Custom.astro";
 import Questions from "../components/Questions.astro";
-import Services from "../components/Services.astro";
 import Steps from "../components/Steps.astro";
 import Story from "../components/Story.astro";
+import { productes } from "../data/productes";
+import { necessitats } from "../data/serveis";
 import Layout from "../layouts/Layout.astro";
 
 const questions = [
   {
     q: "Quant costarà?",
-    a: "Depèn de l’abast. Comencem pel que fa falta i teniu el pressupost abans que construïm res.",
+    a: "Depèn de l’abast. Comencem pel que fa falta i tens el pressupost abans que construïm res.",
   },
   {
     q: "Amb qui parlarem?",
-    a: "Amb els enginyers que faran el vostre projecte, des del primer dia.",
+    a: "Amb els enginyers que faran el teu projecte, des del primer dia.",
   },
   {
     q: "El codi serà nostre?",
-    a: "El codi que fem es pot entregar al client. El d’aquesta web és obert.",
-    link: { href: "https://github.com/compila-cat/landing", text: "Mireu-lo a GitHub" },
+    a: "El codi que fem es pot entregar al client. El d’aquest web és obert.",
+    link: { href: "https://github.com/compila-cat/landing", text: "Mira’l a GitHub" },
   },
   {
     q: "I quan el projecte s’acabi?",
-    a: "Us queda la documentació. Si voleu que en fem el manteniment, acordem qui us atendrà i en quin horari.",
+    a: "Et queda la documentació. Si vols que en fem el manteniment, acordem qui t’atendrà i en quin horari.",
   },
+];
+
+const etapes = [
+  ["Idea", "Tu poses la idea.", "Ens expliques què necessites, amb les teves paraules."],
+  ["Prototip amb IA", "La veus aviat.", "La IA ens ajuda a fer de pressa una primera versió que pots tocar i canviar."],
+  ["Enginyeria segura", "La fem sòlida.", "Permisos, proves i còpies de seguretat, a càrrec de persones que en responen."],
+  ["Llançament i manteniment", "I ens hi quedem.", "La posem en marxa i la cuidem. Tu, a la teva feina."],
+];
+
+// Les nou fitxes, agrupades per necessitat. Si hi ha productes propis, fan un quart grup.
+const grups = [
+  ...necessitats,
+  ...(productes.length
+    ? [{ titol: "Ja fet", enllacos: productes.map((p) => ({ href: `/productes/${p.slug}/`, text: p.nom })) }]
+    : []),
 ];
 ---
 
 <Layout
-  title="Programari a mida assequible per a empreses | Compila"
-  description="Compila fa pàgines web, aplicacions internes, automatitzacions i integracions a mida. Parleu directament amb els enginyers que hi treballen."
+  title="Programari a mida i consultoria tecnològica en català | Compila"
+  description="Consultoria tecnològica i programari a mida per a empreses i equips: aplicacions, webs i integracions, del prototip al manteniment. En català i de tu a tu."
 >
   <script is:inline slot="head">
     document.documentElement.classList.add("on-story");
@@ -43,12 +61,74 @@ const questions = [
 
   <Story />
   <Custom />
-  <Services />
+
+  <div class="pagina">
+    <section class="prop">
+      <Picture
+        src={proximitat}
+        formats={["avif"]}
+        fallbackFormat="webp"
+        widths={[480, 800, 1200, 1536]}
+        sizes="100vw"
+        loading="lazy"
+        alt="Dues persones treballen juntes en una taula. L’una marca un full amb un llapis vermell i l’altra té un portàtil."
+      />
+      <div class="prop-text entra">
+        <h2>Tu decideixes. <em>La resta és cosa nostra.</em></h2>
+        <p>
+          No et cal entendre d’IA ni coordinar informàtics. Saps què costa cada fase, amb qui parles i
+          de qui és el codi.
+        </p>
+        <p><a class="enllac" href="/com-treballem/">Com ho fem</a></p>
+      </div>
+    </section>
+  </div>
+
+  <div class="pagina">
+    <Bloc titol="De la idea al dia a dia" ample>
+      <ol class="passos">
+        {
+          etapes.map(([nom, titol, text]) => (
+            <li>
+              <p class="mono">{nom}</p>
+              <h3>{titol}</h3>
+              <p>{text}</p>
+            </li>
+          ))
+        }
+      </ol>
+    </Bloc>
+
+    <section class="necessitats">
+      <h2 class="entra">Què <em>necessites?</em></h2>
+      <div class="necessitats-grups">
+        {
+          grups.map((g) => (
+            <div class="necessitat entra">
+              <h3>{g.titol}</h3>
+              <ul>
+                {g.enllacos.map((e) => (
+                  <li>
+                    <a href={e.href}>
+                      <strong>{e.text}</strong>
+                    </a>
+                  </li>
+                ))}
+              </ul>
+            </div>
+          ))
+        }
+      </div>
+    </section>
+  </div>
+
   <section class="night">
     <Image src={nit} alt="" widths={[640, 960, 1536]} sizes="(max-width: 860px) 160vw, 100vw" />
     <h2>Quan tothom plega, <em>ha de continuar funcionant.</em></h2>
   </section>
+
   <Steps />
+
   <Questions questions={questions} />
   <Contact />
 </Layout>

@@ -17,10 +17,10 @@ export const projects: Project[] = [
   {
     name: "compila.cat",
     kind: "Web",
-    text: "La web que esteu mirant. El text es llegeix de seguida i l’escena 3D arriba després. El codi és obert.",
+    text: "El web que estàs mirant. El text es llegeix de seguida i l’escena 3D arriba després. El codi és obert.",
     image: web,
     alt: "Portada de compila.cat, amb el símbol en 3D i el titular «El programari a mida pot ser assequible».",
-    link: { href: "https://github.com/compila-cat/landing", text: "Mireu el codi" },
+    link: { href: "https://github.com/compila-cat/landing", text: "Mira’n el codi" },
   },
   { name: "Projecte 2", kind: "Eina interna", text: "Lorem ipsum dolor sit amet, consectetur adipiscing elit, sed do eiusmod tempor incididunt.", example: true },
   { name: "Projecte 3", kind: "Integració", text: "Ut enim ad minim veniam, quis nostrud exercitation ullamco laboris nisi ut aliquip.", example: true },

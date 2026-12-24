@@ -1,9 +1,13 @@
 ---
+import { projects } from "../data/portfoli";
+import { productes } from "../data/productes";
 import Logo from "./Logo.astro";
 
 const links = [
   { href: "/serveis/", text: "Serveis" },
-  { href: "/portfoli/", text: "Portfoli" },
+  ...(productes.length ? [{ href: "/productes/", text: "Productes" }] : []),
+  ...(projects.length ? [{ href: "/portfoli/", text: "Portfoli" }] : []),
+  { href: "/com-treballem/", text: "Mètode" },
   { href: "/equip/", text: "Equip" },
 ];
 const contact = { href: "/contacte/", text: "Contacte" };

@@ -1,10 +1,19 @@
 import type { APIRoute } from "astro";
 import { hasExamples as exampleTeam } from "../data/equip";
 import { hasExamples as exampleProjects } from "../data/portfoli";
-import { services, serviceUrl } from "../data/serveis";
+import { productes } from "../data/productes";
+import { serveis } from "../data/serveis";
 
 export const GET: APIRoute = ({ site }) => {
-  const paths = ["/", "/serveis/", ...services.map(serviceUrl), "/contacte/"];
+  const paths = [
+    "/",
+    "/serveis/",
+    ...serveis.map((s) => `/serveis/${s.slug}/`),
+    ...(productes.length ? ["/productes/"] : []),
+    ...productes.map((p) => `/productes/${p.slug}/`),
+    "/com-treballem/",
+    "/contacte/",
+  ];
   // Les pàgines amb dades d'exemple no es donen als cercadors.
   if (!exampleProjects) paths.push("/portfoli/");
   if (!exampleTeam) paths.push("/equip/");

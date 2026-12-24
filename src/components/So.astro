@@ -1,0 +1,49 @@
+<button type="button" class="so nomes-js" aria-pressed="false" data-so>
+  <svg class="so-icona" viewBox="0 0 20 20" width="20" height="20" aria-hidden="true" focusable="false">
+    <path class="so-altaveu" d="M2.5 7.5H5.5L10 3.8V16.2L5.5 12.5H2.5Z"></path>
+    <path class="so-ona" d="M12.8 7.4A3.7 3.7 0 0 1 12.8 12.6"></path>
+    <path class="so-ona" d="M15.1 5A7.1 7.1 0 0 1 15.1 15"></path>
+    <path class="so-ratlla vora" pathLength="1" d="M3 2.5L17 17.5"></path>
+    <path class="so-ratlla" pathLength="1" d="M3 2.5L17 17.5"></path>
+  </svg>
+  So <span class="so-estat" aria-hidden="true" data-so-estat>apagat</span>
+</button>
+
+<script>
+  import { commuta, esActiu, rellegeix, sona } from "../lib/so";
+
+  const boto = document.querySelector<HTMLButtonElement>("[data-so]");
+  const estat = document.querySelector<HTMLElement>("[data-so-estat]");
+  const mostra = (actiu: boolean) => {
+    boto?.setAttribute("aria-pressed", String(actiu));
+    if (estat) estat.textContent = actiu ? "activat" : "apagat";
+  };
+  mostra(esActiu());
+  boto?.addEventListener("click", () => mostra(commuta()));
+
+  // Els enllaços de serveis freguen el vidre; delegar una part fa sonar el metall.
+  document.addEventListener("pointerover", (e) => {
+    if (e.pointerType !== "mouse") return;
+    const a = (e.target as Element).closest(".necessitat a, .ruta, .diorama-serveis a");
+    if (a && !a.contains(e.relatedTarget as Node | null)) sona("fregada");
+  });
+  document.addEventListener("click", (e) => {
+    const clau = (e.target as Element).closest(".clau");
+    if (clau) sona(clau.getAttribute("aria-pressed") === "true" ? "metall" : "fregada");
+
+    // Transició: el nom del servei que s'obre viatja fins al títol de la fitxa.
+    const a = (e.target as Element).closest<HTMLAnchorElement>('a[href^="/serveis/"]');
+    const nom = a?.querySelector<HTMLElement>("strong");
+    const slug = a?.pathname.split("/")[2];
+    if (nom && slug && !matchMedia("(prefers-reduced-motion: reduce)").matches) {
+      nom.style.setProperty("view-transition-name", `servei-${slug}`);
+    }
+  });
+  // En tornar enrere amb la pàgina en memòria, els noms han de quedar lliures.
+  addEventListener("pageshow", (e) => {
+    if (e.persisted) mostra(rellegeix());
+    document.querySelectorAll<HTMLElement>("a strong").forEach((n) => {
+      n.style.removeProperty("view-transition-name");
+    });
+  });
+</script>

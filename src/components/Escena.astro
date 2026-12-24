@@ -1,0 +1,20 @@
+---
+interface Props {
+  linies: [qui: "Client" | "Compila", text: string][];
+}
+const { linies } = Astro.props;
+---
+
+<section class="escena" aria-label="Conversa d’exemple">
+  <p class="mono">Escena inventada</p>
+  <dl>
+    {
+      linies.map(([qui, text]) => (
+        <div class:list={["replica", qui.toLowerCase()]}>
+          <dt>{qui}</dt>
+          <dd>{text}</dd>
+        </div>
+      ))
+    }
+  </dl>
+</section>

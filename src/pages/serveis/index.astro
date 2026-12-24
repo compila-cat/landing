@@ -1,18 +1,105 @@
 ---
-import Cta from "../../components/Cta.astro";
-import PageHero from "../../components/PageHero.astro";
-import Services from "../../components/Services.astro";
-import Steps from "../../components/Steps.astro";
-import Layout from "../../layouts/Layout.astro";
+import { getImage, Picture } from "astro:assets";
+import automatitzar from "../../assets/escenes/automatitzar.png";
+import coet from "../../assets/escenes/coet.png";
+import pont from "../../assets/escenes/pont.png";
+import { necessitats, servei, slugDe } from "../../data/serveis";
+import Base from "../../layouts/Base.astro";
+import "../../styles/serveis.css";
+
+// Cada escena té la seva composició; l'ordre és el de `necessitats`.
+const escenes = [
+  {
+    clau: "cadena",
+    imatge: automatitzar,
+    alt: "Dues maneres de fer la mateixa feina. A l’esquerra, un home esgotat precinta caixes tot sol davant d’una muntanya de capses. A la dreta, dos robots les preparen en una cinta i una dona ho supervisa amb una tauleta.",
+    titol: "La feina se t’acumula.",
+    text: "Els agents d’IA poden fer la part que es repeteix. Les persones decideixen i supervisen.",
+  },
+  {
+    clau: "coet",
+    imatge: coet,
+    alt: "Un robot petit aixeca un avió de paper. Al costat, una enginyera amb una clau anglesa acaba de preparar un coet de debò a la plataforma de llançament.",
+    titol: "Tens una idea i vols que voli.",
+    text: "Amb IA, l’avió de paper surt de pressa. Perquè hi pugi gent, cal enginyeria.",
+  },
+  {
+    clau: "pont",
+    imatge: pont,
+    alt: "Dues persones estudien la maqueta d’un territori. Una dubta amb el llapis a la boca i l’altra col·loca un pont vermell que uneix la carretera per sobre d’un barranc.",
+    titol: "No saps per on passar.",
+    text: "Mirem el terreny amb tu i provem el pont a la maqueta. Un cop obert, també el cuidem.",
+  },
+].map((e, i) => ({
+  ...e,
+  serveis: necessitats[i].enllacos.map((x) => servei(slugDe(x.href))),
+}));
+
+// Còpia petita de cada foto: el CSS n'estira els píxels de la vora per fondre-la amb la pàgina.
+const vores = await Promise.all(
+  escenes.map((e) => getImage({ src: e.imatge, width: 480, format: "webp", quality: 85 })),
+);
 ---
 
-<Layout
-  title="Serveis de programari a mida per a empreses | Compila"
-  description="Pàgines web, aplicacions internes, integracions, revisió de prototips fets amb IA i manteniment. Programari a mida, començant petit."
-  trail={[{ name: "Serveis", href: "/serveis/" }]}
+<Base
+  titol="Serveis de programari i consultoria tecnològica | Compila"
+  descripcio="Revisió d’apps fetes amb IA, primeres versions, arquitectura, integracions, automatitzacions, aplicacions internes, webs i manteniment. Tria pel que et passa."
+  ruta={[{ nom: "Serveis", href: "/serveis/" }]}
 >
-  <PageHero title="Programari a mida per a empreses." lead="Trieu per on voleu començar. Si no ho teniu clar, ho mirem junts." tiles={["A mida", "Webs", "Eines", "Dades", "IA", "Suport"]} />
-  <Services />
-  <Steps />
-  <Cta />
-</Layout>
+  <div class="diorames">
+    <h1>Quina escena <em>és la teva?</em></h1>
+    {
+      escenes.map((e, i) => (
+        <section class={`diorama ${e.clau}`} aria-labelledby={`escena-${e.clau}`}>
+          <div class="diorama-text">
+            <h2 id={`escena-${e.clau}`}>{e.titol}</h2>
+            <p>{e.text}</p>
+          </div>
+          <div class="foto" style={`--vora:url("${vores[i].src}")`}>
+            <Picture
+              src={e.imatge}
+              formats={["avif"]}
+              fallbackFormat="webp"
+              widths={[360, 480, 650, 800, 1000, 1300]}
+              sizes="(max-width: 722px) 90vw, (max-width: 820px) 650px, (max-width: 1354px) 48vw, 650px"
+              loading={i === 0 ? "eager" : "lazy"}
+              fetchpriority={i === 0 ? "high" : "auto"}
+              alt={e.alt}
+            />
+          </div>
+          <ul class="diorama-serveis">
+            {e.serveis.map((s) => (
+              <li>
+                <a href={`/serveis/${s.slug}/`}>
+                  <strong data-nom>{s.curt}</strong>{" "}
+                  <span>{s.que}</span>
+                </a>
+              </li>
+            ))}
+          </ul>
+        </section>
+      ))
+    }
+  </div>
+
+  <p class="cap-escena">
+    Cap de les tres? <a href="/contacte/">Explica’ns la teva</a>.
+  </p>
+</Base>
+
+<style>
+  /* La caixa fa sempre l'alçada de la foto: la graella no l'estira. */
+  .diorama .foto {
+    align-self: center;
+    height: auto;
+  }
+  .diorama .foto :global(picture),
+  .diorama .foto :global(img) {
+    display: block;
+  }
+  /* Sense `fill` no hi ha segona imatge. Els 6px de més entren sota la vora difuminada de la foto. */
+  .diorama .foto::before {
+    border-width: calc(var(--ry) + 6px) calc(var(--rx) + 6px);
+    border-image-slice: 2;
+  }
+</style>

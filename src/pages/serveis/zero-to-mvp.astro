@@ -1,0 +1,87 @@
+---
+import Bloc from "../../components/Bloc.astro";
+import Escena from "../../components/Escena.astro";
+import Servei from "../../layouts/Servei.astro";
+
+const retall = [
+  {
+    nom: "Hi entra",
+    nota: "Sense això no hi ha res a provar.",
+    coses: ["Veure els tallers i les places lliures", "Reservar i pagar", "Rebre la confirmació per correu"],
+  },
+  {
+    nom: "Es fa a mà",
+    nota: "Mentre siguin pocs, surt més a compte.",
+    coses: ["Donar d’alta els tallers", "Gestionar les devolucions"],
+  },
+  {
+    nom: "S’espera",
+    nota: "Ho decidirem quan hi hagi gent fent-ho servir.",
+    coses: ["Xat amb l’artesà", "Puntuacions", "App per a cada mòbil"],
+  },
+];
+---
+
+<Servei slug="zero-to-mvp">
+  <Escena
+    linies={[
+      ["Client", "Hi vull perfils, xat, puntuacions, un mapa i una app per a cada mòbil."],
+      ["Compila", "Què ha de poder fer la primera persona que hi entri?"],
+      ["Client", "Trobar un taller amb places i reservar-lo."],
+      ["Compila", "Doncs comencem per aquí. La resta ens ho dirà la gent."],
+    ]}
+  />
+
+  <Bloc titol="La part difícil és retallar." ample>
+    <p>
+      Cada cosa que s’afegeix abans d’hora retarda el dia que sabràs si la idea interessa. Per això
+      la primera feina és fer tres piles.
+    </p>
+    <p class="mono">Exemple inventat · reserves de tallers d’artesania</p>
+    <div class="piles">
+      {
+        retall.map((p) => (
+          <section>
+            <h3>{p.nom}</h3>
+            <p>{p.nota}</p>
+            <ul>
+              {p.coses.map((c) => <li>{c}</li>)}
+            </ul>
+          </section>
+        ))
+      }
+    </div>
+  </Bloc>
+
+  <Bloc titol="On ajuda la IA i on no n’hi ha prou">
+    <p>
+      Amb la IA podem ensenyar-te aviat un prototip que es pot tocar, i canviar-lo sense que faci
+      mal. Va molt bé per decidir.
+    </p>
+    <p>
+      Abans que algú hi deixi diners o dades, hi posem el que un prototip no té: comptes, pagaments
+      que no es dupliquen, còpies, avisos d’error i proves. Aquesta part la dissenya i la revisa una
+      persona.
+    </p>
+  </Bloc>
+
+  <Bloc titol="Què et quedes">
+    <ul class="llista">
+      <li>Un prototip per ensenyar i corregir abans de construir.</li>
+      <li>Una primera versió publicada, que ja es pot fer servir.</li>
+      <li>Una manera senzilla de veure què fa la gent i on s’encalla.</li>
+      <li>El codi, els accessos i la documentació, tal com ho haguem acordat.</li>
+      <li>La llista del que hem deixat fora, i per què.</li>
+    </ul>
+  </Bloc>
+
+  <Bloc titol="Què no et podem prometre">
+    <p>
+      Que el negoci funcioni. Un MVP serveix per descobrir-ho sense haver-ho gastat tot.
+    </p>
+    <p>
+      I si la idea es pot provar amb un formulari i quatre trucades, et recomanarem que comencis
+      així.
+    </p>
+  </Bloc>
+</Servei>

@@ -1,0 +1,107 @@
+---
+import Banc from "../../components/Banc.astro";
+import Bloc from "../../components/Bloc.astro";
+import Escena from "../../components/Escena.astro";
+import Preguntes from "../../components/Preguntes.astro";
+import Servei from "../../layouts/Servei.astro";
+
+const preguntes = [
+  {
+    q: "Caldrà tornar a començar?",
+    a: "Primer revisem el que tens i et diem què es pot aprofitar. Només proposem refer el que surti més a compte refer.",
+  },
+  {
+    q: "Amb quina eina ha d’estar feta?",
+    a: "Amb qualsevol que et deixi treure’n el codi. Si no ho saps, ho mirem junts.",
+  },
+  {
+    q: "Podré continuar fent-hi canvis amb IA?",
+    a: "Sí. Si després ens n’ocupem nosaltres, hi deixem proves automàtiques perquè els canvis no trenquin el que ja funciona.",
+  },
+];
+
+const informe = [
+  ["Qualsevol usuari pot llegir les reserves dels altres.", "Hi ha dades personals a la vista de tothom.", "Abans d’obrir"],
+  ["La clau del servei de correu es veu des del navegador.", "Algú podria enviar correus en nom teu.", "Abans d’obrir"],
+  ["No hi ha cap còpia de la base de dades.", "Si s’esborra una cosa per error, no es pot recuperar.", "Abans d’obrir"],
+  ["La cerca s’alenteix quan hi ha milers de reserves.", "Ara no es nota. Es notarà si creixes.", "Més endavant"],
+  ["Les pantalles són coherents i s’entenen.", "No cal refer-les.", "Ja està bé"],
+];
+---
+
+<Servei slug="revisio-apps-ia">
+  <Escena
+    linies={[
+      ["Client", "Jo entro, faig la reserva i em surt bé."],
+      ["Compila", "I si canvies el número que hi ha al final de l’adreça?"],
+      ["Client", "Ostres. Surt la reserva d’una altra persona."],
+      ["Compila", "D’acord. Aquesta va la primera de la llista."],
+    ]}
+  />
+
+  <section class="joc">
+    <div class="joc-cap">
+      <h2>Què hi canvia l’enginyeria</h2>
+      <p>
+        Un exemple: una botiga està a punt de llançar un prototip fet amb IA. Tria què ens delegues i
+        mira quins clients se’n surten.
+      </p>
+    </div>
+    <Banc />
+  </section>
+
+  <Bloc titol="Tu ja saps on has de tocar.">
+    <p>
+      Per això la demo surt bé. Nosaltres hi entrem com un client distret, com un de curiós i com la
+      persona que ho haurà de mantenir. Mirem el que no surt a la pantalla: qui pot llegir cada
+      dada, on són les claus i si es pot recuperar la feina d’ahir.
+    </p>
+  </Bloc>
+
+  <Bloc titol="Una pàgina de l’informe" ample>
+    <p class="mono">Exemple inventat · app de reserves</p>
+    <table class="taula">
+      <thead>
+        <tr>
+          <th scope="col">Què hem trobat</th>
+          <th scope="col">Què vol dir per a tu</th>
+          <th scope="col">Quan toca</th>
+        </tr>
+      </thead>
+      <tbody>
+        {
+          informe.map(([que, vol, quan]) => (
+            <tr>
+              <th scope="row">{que}</th>
+              <td data-cap="Què vol dir per a tu">{vol}</td>
+              <td data-cap="Quan toca">
+                <span class:list={["segell", { urgent: quan === "Abans d’obrir" }]}>{quan}</span>
+              </td>
+            </tr>
+          ))
+        }
+      </tbody>
+    </table>
+  </Bloc>
+
+  <Bloc titol="Què et quedes">
+    <ul class="llista">
+      <li>Un informe que pots entendre sense saber programar.</li>
+      <li>Els problemes ordenats, amb els passos per reproduir-los.</li>
+      <li>Una proposta de què arreglar abans d’obrir i què pot esperar.</li>
+      <li>Una conversa amb qui ho ha revisat, per resoldre dubtes.</li>
+    </ul>
+    <p>
+      Després pots arreglar-ho tu, passar-ho a qui t’ajuda o demanar-nos que ens n’ocupem.
+    </p>
+  </Bloc>
+
+  <Bloc titol="Fins on arriba">
+    <p>
+      No és una auditoria de seguretat certificada, i cap revisió pot assegurar que no quedi res
+      per trobar. Si pel teu sector et cal una certificació, t’ho direm al principi.
+    </p>
+  </Bloc>
+
+  <Preguntes preguntes={preguntes} />
+</Servei>

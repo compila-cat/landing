@@ -1,0 +1,31 @@
+---
+import Layout from "./Layout.astro";
+
+/*
+  Adaptador de les pàgines que venen de la branca de Roger i Eric (serveis, mètode,
+  productes): conserven les seves propietats en català i es pinten dins de Layout.astro,
+  amb la mateixa capçalera, peu i dades estructurades que la resta del web.
+*/
+type Node = Record<string, unknown>;
+
+interface Props {
+  titol: string;
+  descripcio: string;
+  /** Pàgines que hi ha per sobre d'aquesta i ella mateixa, sense l'inici. */
+  ruta?: { nom: string; href: string }[];
+  /** Altres nodes de dades estructurades (schema.org), com el servei d'una fitxa. */
+  dades?: Node | Node[];
+  indexable?: boolean;
+}
+const { titol, descripcio, ruta = [], dades = [], indexable = true } = Astro.props;
+---
+
+<Layout
+  title={titol}
+  description={descripcio}
+  trail={ruta.map(({ nom, href }) => ({ name: nom, href }))}
+  schema={[dades].flat()}
+  noindex={!indexable}
+>
+  <div class="pagina"><slot /></div>
+</Layout>

@@ -1,0 +1,20 @@
+---
+/** Un servei dins d'una llista: el nom, què és i com ho diria qui el necessita. */
+interface Props {
+  href: string;
+  frase: string;
+  nom: string;
+  descriptor: string;
+}
+const { href, frase, nom, descriptor } = Astro.props;
+---
+
+<li>
+  <a class="ruta" href={href}>
+    <span class="ruta-nom">
+      <strong>{nom}</strong>{" "}
+      <span>{descriptor}</span>
+    </span>
+    <span class="ruta-frase">{frase}</span>
+  </a>
+</li>

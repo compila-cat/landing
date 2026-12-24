@@ -1,0 +1,22 @@
+---
+interface Props {
+  titol: string;
+  /** El contingut ocupa tota l'amplada, sota el títol. */
+  ample?: boolean;
+}
+const { titol, ample = false } = Astro.props;
+// "Què et quedes" → "que-et-quedes", per poder-hi enllaçar des de la capçalera.
+const id = titol
+  .normalize("NFD")
+  .replace(/[\u0300-\u036f]/g, "")
+  .toLowerCase()
+  .replace(/[^a-z0-9]+/g, "-")
+  .replace(/^-|-$/g, "");
+---
+
+<section class:list={["bloc", { ample }]} id={id}>
+  <h2>{titol}</h2>
+  <div class="bloc-cos">
+    <slot />
+  </div>
+</section>

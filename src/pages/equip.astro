@@ -1,29 +1,63 @@
 ---
 import { Image } from "astro:assets";
 import proximitat from "../../brand/v10/visuals/proximitat.png";
-import Cta from "../components/Cta.astro";
 import Placeholder from "../components/Placeholder.astro";
-import { hasExamples, members } from "../data/equip";
+import QuartaCadira from "../components/QuartaCadira.astro";
+import { hasExamples, members, type Member } from "../data/equip";
 import Layout from "../layouts/Layout.astro";
 
+// El marc és de 4 × 5. El retall diu quin tros de la foto de 800 × 800 s'hi veu.
+const RATIO = 4 / 5;
+const zoom = (h: number) => 800 / (h * RATIO);
+const frame = ({ crop, light = 1 }: Member) =>
+  crop &&
+  [
+    `--w:${(zoom(crop.h) * 100).toFixed(2)}%`,
+    `--x:${((-crop.x / (crop.h * RATIO)) * 100).toFixed(2)}%`,
+    `--y:${((-crop.y / crop.h) * 100).toFixed(2)}%`,
+    `--light:${light}`,
+  ].join(";");
+const sizes = ({ crop }: Member) => {
+  const scale = crop ? zoom(crop.h) : 1;
+  return `(max-width: 860px) ${Math.ceil(100 * scale)}vw, ${Math.ceil(30 * scale)}vw`;
+};
+
 const ways = [
-  { name: "Sense intermediaris", text: "Parleu amb els enginyers que faran el vostre projecte, des del primer dia." },
-  { name: "En paraules normals", text: "Us expliquem les decisions tècniques i què vol dir cadascuna per a vosaltres." },
-  { name: "També us direm que no", text: "Si una eina que ja existeix us resol el problema, us la recomanarem." },
+  { name: "Sense intermediaris", text: "Parles amb els enginyers que faran el teu projecte, des del primer dia." },
+  { name: "En paraules normals", text: "T’expliquem les decisions tècniques i què vol dir cadascuna per a tu." },
+  { name: "També et direm que no", text: "Si una eina que ja existeix et resol el problema, te la recomanarem." },
 ];
 ---
 
 <Layout
-  title="Equip d’enginyers de programari | Compila"
-  description="A Compila parleu directament amb els enginyers que fan el vostre projecte, des de la primera conversa fins al manteniment."
+  title="Sobre nosaltres: parles amb qui ho fa | Compila"
+  description="Coneix Eric Roy, Isaac Iglesias Vila i Roger Rodriguez: arquitectura, seguretat i producte. A Compila parles en català amb qui decideix i escriu el codi."
   trail={[{ name: "Equip", href: "/equip/" }]}
   noindex={hasExamples}
+  schema={
+    hasExamples
+      ? []
+      : [
+          {
+            // La mateixa organització que descriu Layout.astro, aquí amb les persones.
+            "@id": new URL("/#organization", Astro.site).href,
+            member: members.map((member) => ({
+              "@type": "Person",
+              name: member.name,
+              jobTitle: member.role,
+              description: member.text,
+              knowsAbout: member.topics,
+              sameAs: member.link && [member.link],
+            })),
+          },
+        ]
+  }
 >
   <section class="photo-hero">
     <Image src={proximitat} alt="" widths={[640, 960, 1536]} sizes="(max-width: 860px) 160vw, 100vw" loading="eager" fetchpriority="high" />
     <div>
-      <h1 data-rise>Parleu amb qui ho fa.</h1>
-      <p>Som un equip d’enginyers. Qui us escolta el primer dia és qui després escriu el codi.</p>
+      <h1 data-rise>Som tres. Amb tu, quatre.</h1>
+      <p>Ens parles en català, de tu a tu. I et respon qui pren les decisions tècniques i escriu el codi.</p>
     </div>
   </section>
 
@@ -33,12 +67,25 @@ const ways = [
         {members.map((member, index) => (
           <li>
             {member.photo
-              ? <Image src={member.photo} alt={member.name} widths={[400, 800]} sizes="(max-width: 860px) 100vw, 30vw" />
+              ? (
+                <div class:list={["portrait", { "is-cropped": member.crop }]} style={frame(member)}>
+                  <Image src={member.photo} alt={member.alt ?? member.name} widths={[400, 800, 1200]} sizes={sizes(member)} />
+                </div>
+              )
               : <Placeholder index={index} />}
             <h2>{member.name}</h2>
-            <p>{member.role}</p>
+            <p class="role">{member.role}</p>
             {member.text && <p>{member.text}</p>}
-            {member.link && <a href={member.link} rel="noreferrer" target="_blank">LinkedIn</a>}
+            {member.note && <p class="note">{member.note}</p>}
+            {member.more && (
+              <details>
+                <summary>Trajectòria i formació<span class="visually-hidden">: {member.name}</span></summary>
+                <ul role="list">
+                  {member.more.map((item) => <li>{item}</li>)}
+                </ul>
+              </details>
+            )}
+            {member.link && <a href={member.link} rel="noreferrer" target="_blank">LinkedIn<span class="visually-hidden">: {member.name}</span></a>}
           </li>
         ))}
       </ul>
@@ -46,7 +93,7 @@ const ways = [
   )}
 
   <section class="includes" aria-labelledby="ways-title">
-    <h2 id="ways-title" class="big" data-rise>Com treballem amb vosaltres</h2>
+    <h2 id="ways-title" class="big" data-rise>Com treballem amb tu</h2>
     <ul role="list">
       {ways.map((way) => (
         <li>
@@ -56,5 +103,5 @@ const ways = [
       ))}
     </ul>
   </section>
-  <Cta />
+  <QuartaCadira />
 </Layout>

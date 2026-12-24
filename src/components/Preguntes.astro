@@ -1,0 +1,35 @@
+---
+import Bloc from "./Bloc.astro";
+
+export interface Pregunta {
+  q: string;
+  a: string;
+  /** Enllaç que continua la resposta. */
+  enllac?: { href: string; text: string };
+}
+
+interface Props {
+  titol?: string;
+  preguntes: Pregunta[];
+}
+const { titol = "Preguntes que ens fareu", preguntes } = Astro.props;
+---
+
+<Bloc titol={titol}>
+  {
+    preguntes.map(({ q, a, enllac }) => (
+      <details>
+        <summary>{q}</summary>
+        <p>
+          {a}
+          {enllac && (
+            <>
+              {" "}
+              <a href={enllac.href}>{enllac.text}</a>.
+            </>
+          )}
+        </p>
+      </details>
+    ))
+  }
+</Bloc>

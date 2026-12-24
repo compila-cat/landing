@@ -1,0 +1,93 @@
+---
+import Bloc from "../../components/Bloc.astro";
+import Escena from "../../components/Escena.astro";
+import Preguntes from "../../components/Preguntes.astro";
+import Servei from "../../layouts/Servei.astro";
+
+const preguntes = [
+  {
+    q: "Haurem de canviar de programes?",
+    a: "Treballem amb els que ja teniu. Només us proposarem un canvi si algun no es pot connectar.",
+  },
+  {
+    q: "Quins programes es poden connectar?",
+    a: "Els que tenen una API o deixen importar i exportar dades. Digue’ns quins feu servir i ho comprovem.",
+  },
+  {
+    q: "Què passa si un dels programes canvia?",
+    a: "Que cal adaptar-hi la connexió. Ho podem incloure al manteniment.",
+  },
+];
+
+const passos = [
+  ["Entra una comanda a la botiga.", "Queda apuntada abans de fer res més."],
+  ["El programa de factures no respon.", "Ho tornem a provar al cap d’una estona, sense fer dues factures."],
+  ["Continua sense respondre.", "Algú del teu equip rep un avís amb el número de comanda i què ha de fer."],
+  ["Torna a funcionar.", "Les comandes pendents entren per ordre i el registre queda complet."],
+];
+---
+
+<Servei slug="integracions">
+  <Escena
+    linies={[
+      ["Client", "La botiga ven, i cada tarda algú ho copia al programa de factures."],
+      ["Compila", "I quan hi ha una devolució?"],
+      ["Client", "Llavors depèn de qui hi hagi."],
+      ["Compila", "Primer decidim què ha de passar amb una devolució. Després connectem els programes."],
+    ]}
+  />
+
+  <Bloc titol="Cada dada, un sol amo.">
+    <p>
+      Quan el mateix client surt a tres programes, tard o d’hora hi surt amb tres adreces. Abans de
+      connectar res, decidim amb tu quin programa té l’última paraula.
+    </p>
+    <dl class="parells">
+      <dt>L’adreça del client</dt>
+      <dd>Mana el CRM. Els altres la copien.</dd>
+      <dt>El preu</dt>
+      <dd>Mana el programa de facturació.</dd>
+      <dt>L’estoc</dt>
+      <dd>Mana el magatzem. La botiga hi pregunta abans de vendre.</dd>
+    </dl>
+    <p class="petita">És un exemple. A casa teva pot ser diferent, i ho has de decidir tu.</p>
+  </Bloc>
+
+  <Bloc titol="Què passa quan un dels dos no respon" ample>
+    <p>
+      Connectar dos programes un dia que tot va bé és la part curta. Preparem també els altres dies.
+    </p>
+    <ol class="passos">
+      {
+        passos.map(([passa, fem]) => (
+          <li>
+            <h3>{passa}</h3>
+            <p>{fem}</p>
+          </li>
+        ))
+      }
+    </ol>
+  </Bloc>
+
+  <Bloc titol="Què et quedes">
+    <ul class="llista">
+      <li>La connexió en marxa, provada amb casos normals i amb errors.</li>
+      <li>Un document que diu quina dada va d’on a on, i quan.</li>
+      <li>Un registre per saber què s’ha enviat i què no.</li>
+      <li>Avisos que arriben a una persona amb nom i cognoms.</li>
+    </ul>
+  </Bloc>
+
+  <Bloc titol="De què depèn">
+    <p>
+      Del que cada programa deixi fer. N’hi ha que no tenen API, que la cobren a part o que limiten
+      les consultes. Ho mirem abans de fer-te el pressupost.
+    </p>
+    <p>
+      Una connexió tampoc arregla les dades que ja estan malament. Si cal netejar-les, ho posem com
+      una feina a part i la veuràs abans de començar.
+    </p>
+  </Bloc>
+
+  <Preguntes preguntes={preguntes} />
+</Servei>

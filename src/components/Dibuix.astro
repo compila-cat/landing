@@ -1,0 +1,187 @@
+---
+import type { Dibuix } from "../data/serveis";
+import { feix } from "../lib/linies";
+
+interface Props {
+  tipus: Dibuix;
+  /** Respon al punter i s'anima en entrar. */
+  viu?: boolean;
+}
+
+interface Capes {
+  /** Línies del client. */
+  tinta: string[];
+  /** La part que hi posa Compila. */
+  vermell?: string[];
+  fines?: string[];
+  ple?: string[];
+  punts?: [x: number, y: number, r: number][];
+  anells?: [x: number, y: number, r: number][];
+}
+
+// Llenç de 1200 × 320. En pantalles estretes se'n veu la part central,
+// i per això l'acció passa sempre entre x = 300 i x = 900.
+const alt = (i: number) => 94 + 12 * i;
+const totes = Array.from({ length: 12 }, (_, i) => i);
+const recta = (de: number, a: number, y: number) => `M${de} ${y}H${a}`;
+const { tipus, viu = false } = Astro.props;
+
+const dibuixos: Record<Dibuix, () => Capes> = {
+  // Talls localitzats i marcats.
+  revisio: () => {
+    const talls: Record<number, number> = { 0: 500, 2: 390, 4: 720, 6: 580, 8: 830, 9: 440, 11: 660 };
+    return {
+      tinta: totes.flatMap((i) =>
+        talls[i]
+          ? [recta(-20, talls[i] - 20, alt(i)), recta(talls[i] + 20, 1220, alt(i))]
+          : [recta(-20, 1220, alt(i))],
+      ),
+      punts: totes.filter((i) => talls[i]).map((i) => [talls[i], alt(i), 8]),
+    };
+  },
+  // Moltes idees s'aturen; una arriba.
+  mvp: () => {
+    const finals = [460, 530, 430, 570, 490, 0, 510, 450, 550, 420, 480, 520];
+    return {
+      tinta: totes.map((i) => recta(-20, finals[i] || 600, alt(i))),
+      vermell: [recta(600, 880, alt(5))],
+      punts: [[880, alt(5), 13]],
+    };
+  },
+  // Tres camins possibles i un de recomanat.
+  arquitectura: () => ({
+    tinta: [
+      ...feix([[-20, 112], [460, 112], [460, 50], [1220, 50]], 4, 31),
+      ...[4, 5, 6, 7].map((i) => recta(-20, 460, alt(i))),
+      ...feix([[-20, 208], [460, 208], [460, 270], [1220, 270]], 4, 31),
+    ],
+    vermell: [4, 5, 6, 7].map((i) => recta(460, 1220, alt(i))),
+  }),
+  // Dos sistemes que passen a ser un sol recorregut.
+  integracions: () => ({
+    tinta: [
+      ...feix([[-20, 50], [480, 50], [480, 124], [1220, 124]], 6, 37),
+      ...feix([[-20, 270], [480, 270], [480, 196], [1220, 196]], 6, 37),
+    ],
+    vermell: totes.map((i) => recta(600, 780, alt(i))),
+  }),
+  // La volta que es torna a fer sola.
+  automatitzacions: () => {
+    const radis = Array.from({ length: 8 }, (_, i) => 50 + 12 * i);
+    return {
+      tinta: radis.map((r) => `M-20 ${150 + r}H600A${r} ${r} 0 0 0 600 ${150 - r}`),
+      vermell: radis.map((r) => `M600 ${150 - r}A${r} ${r} 0 0 0 ${600 - r} 150`),
+    };
+  },
+  // De la quadrícula a tres recorreguts clars.
+  internes: () => ({
+    fines: Array.from({ length: 10 }, (_, i) => `M${i * 60 + 6} 92V228`),
+    tinta: [
+      ...feix([[-20, 112], [620, 112], [620, 50], [760, 50]], 4, 31),
+      ...[4, 5, 6, 7].map((i) => recta(-20, 760, alt(i))),
+      ...feix([[-20, 208], [620, 208], [620, 270], [760, 270]], 4, 31),
+    ],
+    vermell: [50, 160, 270].flatMap((y) =>
+      [-18, -6, 6, 18].map((d) => recta(760, 1220, y + d)),
+    ),
+  }),
+  // Una porta al mig del camí.
+  web: () => ({
+    tinta: feix(
+      [[-20, 262], [494, 262], [494, 84], [706, 84], [706, 262], [1220, 262]],
+      10,
+      [70, 106, 106, 70],
+    ),
+    ple: ["M562 330V188A38 38 0 0 1 638 188V330Z"],
+  }),
+  // Línies que no s'aturen, amb trams renovats.
+  manteniment: () => ({
+    tinta: totes.map((i) => recta(-20, 1220, alt(i))),
+    vermell: totes.map((i) => {
+      const x = 290 + ((i * 5) % 12) * 50;
+      return recta(x, x + 80, alt(i));
+    }),
+  }),
+  // Una bifurcació i algú que se la mira amb tu.
+  opinio: () => ({
+    tinta: [
+      ...feix([[-20, 124], [540, 124], [540, 50], [1220, 50]], 6, 37),
+      ...feix([[-20, 196], [540, 196], [540, 270], [1220, 270]], 6, 37),
+    ],
+    anells: [[680, 160, 40]],
+    punts: [[680, 160, 11]],
+  }),
+};
+
+const { tinta, vermell = [], fines = [], ple = [], punts = [], anells = [] } = dibuixos[tipus]();
+---
+
+<svg
+  class="dibuix"
+  viewBox="0 0 1200 320"
+  preserveAspectRatio="xMidYMid slice"
+  aria-hidden="true"
+  focusable="false"
+  data-dibuix={viu ? "" : undefined}
+>
+  <clipPath id={`pas-${tipus}`}>
+    <rect data-pas x="-400" y="0" width="2000" height="320"></rect>
+  </clipPath>
+  {fines.map((d) => <path class="fina" d={d} />)}
+  {tinta.map((d) => <path d={d} />)}
+  <g clip-path={`url(#pas-${tipus})`}>
+    {vermell.map((d) => <path class="v" d={d} />)}
+    {ple.map((d) => <path class="ple" d={d} />)}
+    {anells.map(([cx, cy, r]) => <circle class="v" cx={cx} cy={cy} r={r} />)}
+    {punts.map(([cx, cy, r]) => <circle class="ple" cx={cx} cy={cy} r={r} />)}
+  </g>
+  <path class="llindar" data-llindar d="M0 0V320" transform="translate(1600 0)"></path>
+</svg>
+
+<script>
+  // El que fa Compila apareix al pas d'un llindar: a l'esquerra, amb la feina
+  // feta; a la dreta, com era abans. El punter o el dit el poden moure.
+  const quiet = matchMedia("(prefers-reduced-motion: reduce)");
+
+  document.querySelectorAll<SVGSVGElement>("[data-dibuix]").forEach((dibuix) => {
+    const pas = dibuix.querySelector<SVGRectElement>("[data-pas]")!;
+    const llindar = dibuix.querySelector<SVGPathElement>("[data-llindar]")!;
+    const FINAL = 1600;
+    let x = FINAL;
+    let marc = 0;
+
+    const pinta = (nou: number) => {
+      x = nou;
+      pas.setAttribute("width", String(Math.max(0, x + 400)));
+      llindar.setAttribute("transform", `translate(${x} 0)`);
+    };
+    const acaba = (durada: number) => {
+      cancelAnimationFrame(marc);
+      if (quiet.matches) return pinta(FINAL);
+      const inici = performance.now();
+      const des = x;
+      const fotograma = (ara: number) => {
+        const t = Math.min(1, Math.max(0, (ara - inici) / durada));
+        pinta(des + (FINAL - des) * t * t * (3 - 2 * t));
+        if (t < 1) marc = requestAnimationFrame(fotograma);
+      };
+      marc = requestAnimationFrame(fotograma);
+    };
+    const mou = (e: PointerEvent) => {
+      const matriu = dibuix.getScreenCTM();
+      if (!matriu) return;
+      cancelAnimationFrame(marc);
+      pinta(new DOMPoint(e.clientX, e.clientY).matrixTransform(matriu.inverse()).x);
+    };
+
+    dibuix.addEventListener("pointermove", mou);
+    dibuix.addEventListener("pointerdown", mou);
+    dibuix.addEventListener("pointerleave", () => acaba(700));
+    dibuix.addEventListener("pointercancel", () => acaba(700));
+
+    if (!quiet.matches) {
+      pinta(0);
+      acaba(1900);
+    }
+  });
+</script>
