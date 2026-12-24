@@ -2,7 +2,6 @@
 import { Image, Picture } from "astro:assets";
 import nit from "../../brand/v10/visuals/nit.png";
 import proximitat from "../../brand/v10/visuals/proximitat.png";
-import Bloc from "../components/Bloc.astro";
 import Contact from "../components/Contact.astro";
 import Custom from "../components/Custom.astro";
 import Questions from "../components/Questions.astro";
@@ -32,13 +31,6 @@ const questions = [
   },
 ];
 
-const etapes = [
-  ["Idea", "Tu poses la idea.", "Ens expliques què necessites."],
-  ["Prototip amb IA", "La veus aviat.", "Una primera versió que pots tocar i canviar."],
-  ["Enginyeria segura", "La fem sòlida.", "Permisos, proves i còpies de seguretat."],
-  ["Llançament i manteniment", "I ens hi quedem.", "La posem en marxa i la cuidem."],
-];
-
 // Les nou fitxes, agrupades per necessitat. Si hi ha productes propis, fan un quart grup.
 const grups = [
   ...necessitats,
@@ -49,8 +41,8 @@ const grups = [
 ---
 
 <Layout
-  title="Programari a mida i consultoria tecnològica en català | Compila"
-  description="Consultoria tecnològica i programari a mida per a empreses i equips: aplicacions, webs i integracions, del prototip al manteniment. En català i de tu a tu."
+  title="Programari a mida assequible, de tu a tu | Compila"
+  description="Programari a mida assequible per a empreses i equips: webs, aplicacions internes i integracions. Parles en català, de tu a tu, amb els enginyers que ho fan."
 >
   <script is:inline slot="head">
     document.documentElement.classList.add("on-story");
@@ -85,20 +77,6 @@ const grups = [
   </div>
 
   <div class="pagina">
-    <Bloc titol="De la idea al dia a dia" ample>
-      <ol class="passos">
-        {
-          etapes.map(([nom, titol, text]) => (
-            <li>
-              <p class="mono">{nom}</p>
-              <h3>{titol}</h3>
-              <p>{text}</p>
-            </li>
-          ))
-        }
-      </ol>
-    </Bloc>
-
     <section class="necessitats">
       <h2 class="entra">Què <em>necessites?</em></h2>
       <div class="necessitats-grups">

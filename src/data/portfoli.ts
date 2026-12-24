@@ -13,7 +13,7 @@ export type Project = {
 };
 
 // Afegiu aquí els projectes, amb el permís del client. L'ordre de la llista és el de la pàgina.
-export const projects: Project[] = [
+const all: Project[] = [
   {
     name: "compila.cat",
     kind: "Web",
@@ -27,5 +27,9 @@ export const projects: Project[] = [
   { name: "Projecte 4", kind: "Web", text: "Duis aute irure dolor in reprehenderit in voluptate velit esse cillum dolore.", example: true },
   { name: "Projecte 5", kind: "Manteniment", text: "Excepteur sint occaecat cupidatat non proident, sunt in culpa qui officia deserunt.", example: true },
 ];
+
+// Els projectes d'exemple serveixen per veure la pàgina plena mentre es treballa (`astro dev`).
+// Al build no es publiquen.
+export const projects = import.meta.env.DEV ? all : all.filter((project) => !project.example);
 
 export const hasExamples = projects.some((project) => project.example);

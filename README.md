@@ -62,7 +62,7 @@ Afegiu un element a la llista de `src/data/productes.ts`. La fitxa, l'índex, el
 
 ## Afegir un projecte al portfoli
 
-Afegiu un element a la llista de `src/data/portfoli.ts`. Mentre hi hagi algun projecte marcat amb `example: true`, `/portfoli/` porta `noindex` i no surt al sitemap.
+Afegiu un element a la llista de `src/data/portfoli.ts`. Els projectes marcats amb `example: true` només es veuen amb `astro dev`: al build no es publiquen.
 
 ## Imatge per a xarxes
 

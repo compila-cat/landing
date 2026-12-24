@@ -35,6 +35,8 @@
 
   const start = async () => {
     if (!document.createElement("canvas").getContext("webgl2")) return;
+    // Amb l'estalvi de dades activat es queda la imatge fixa: l'escena pesa uns 145 kB comprimida.
+    if ((navigator as Navigator & { connection?: { saveData?: boolean } }).connection?.saveData) return;
     const view = document.createElement("canvas");
     view.className = "gl";
     view.setAttribute("aria-hidden", "true");

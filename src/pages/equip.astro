@@ -1,6 +1,6 @@
 ---
 import { Image } from "astro:assets";
-import proximitat from "../../brand/v10/visuals/proximitat.png";
+import samarreta from "../../brand/v10/visuals/samarreta.png";
 import Placeholder from "../components/Placeholder.astro";
 import QuartaCadira from "../components/QuartaCadira.astro";
 import { hasExamples, members, type Member } from "../data/equip";
@@ -53,8 +53,8 @@ const ways = [
         ]
   }
 >
-  <section class="photo-hero">
-    <Image src={proximitat} alt="" widths={[640, 960, 1536]} sizes="(max-width: 860px) 160vw, 100vw" loading="eager" fetchpriority="high" />
+  <section class="photo-hero is-team">
+    <Image src={samarreta} alt="" widths={[640, 960, 1536]} sizes="(max-width: 860px) 160vw, 100vw" loading="eager" fetchpriority="high" />
     <div>
       <h1 data-rise>Som tres. Amb tu, quatre.</h1>
       <p>Ens parles en català, de tu a tu. I et respon qui pren les decisions tècniques i escriu el codi.</p>
