@@ -5,12 +5,12 @@ import Bloc from "../components/Bloc.astro";
 import Base from "../layouts/Base.astro";
 
 const fases = [
-  ["Entendre què passa", "Quin problema fa més mal i què s’ha de poder fer.", "Mirem com treballeu avui, amb exemples reals, i ho posem per escrit."],
-  ["Triar per on començar", "Què va primer i quin pressupost hi vols dedicar.", "Proposem una primera versió petita i en detallem el cost i els límits."],
-  ["Fer un prototip", "Si s’entén i si és el que necessitàveu.", "El construïm de pressa, amb ajuda de la IA, i el canviem amb vosaltres."],
-  ["Fer-lo aguantar", "Qui pot veure què, i quines dades cal guardar.", "Hi posem comptes, permisos, còpies, proves i resposta als errors."],
-  ["Posar-lo en marxa", "Quin dia s’obre i qui comença.", "El publiquem, acompanyem l’equip els primers dies i ho deixem documentat."],
-  ["Mantenir-lo", "Què val la pena millorar i què pot esperar.", "Vigilem, actualitzem, corregim i t’expliquem què hem fet."],
+  ["Entendre què passa", "Quin problema fa més mal.", "Mirem com treballeu avui i ho posem per escrit."],
+  ["Triar per on començar", "Què va primer i amb quin pressupost.", "Proposem una primera versió petita, amb el cost i els límits."],
+  ["Fer un prototip", "Si és el que necessitàveu.", "El construïm de pressa, amb ajuda de la IA, i el canviem amb vosaltres."],
+  ["Fer-lo aguantar", "Qui pot veure què.", "Hi posem comptes, permisos, còpies i proves."],
+  ["Posar-lo en marxa", "Quin dia s’obre i qui comença.", "El publiquem i acompanyem l’equip els primers dies."],
+  ["Mantenir-lo", "Què val la pena millorar.", "Vigilem, actualitzem i t’expliquem què hem fet."],
 ];
 
 const preguntes = [
@@ -30,8 +30,7 @@ const preguntes = [
   <div class="obertura">
     <h1>Tu coneixes la feina. Nosaltres fem la part tècnica.</h1>
     <p class="entrada">
-      Una bona solució surt quan cadascú s’ocupa del que sap. Aquí tens el repartiment sencer, des
-      de la primera conversa fins molt després d’obrir.
+      Una bona solució surt quan cadascú s’ocupa del que sap. Aquí tens el repartiment sencer.
     </p>
   </div>
 
@@ -71,23 +70,22 @@ const preguntes = [
 
   <Bloc titol="El preu">
     <p>
-      Fem pressupostos per fases. Separem el que cal per a una primera versió útil del que pot
-      esperar, i així pots començar amb una part assequible.
+      Fem pressupostos per fases: separem el que cal per a una primera versió útil del que pot
+      esperar.
     </p>
     <p>
-      T’avisem abans dels costos que es repeteixen, com l’allotjament, les llicències o el
-      manteniment. Si a mig camí canvia l’abast, en parlem abans de continuar.
+      T’avisem abans dels costos que es repeteixen, com l’allotjament o les llicències. Si canvia
+      l’abast, en parlem abans de continuar.
     </p>
   </Bloc>
 
   <Bloc titol="El codi">
     <p>
-      Abans de començar deixem per escrit de qui és el codi i com es lliura, juntament amb els
-      accessos i la documentació. Ha de quedar clar el primer dia, quan tots estem d’acord.
+      Abans de començar deixem per escrit de qui és el codi i com es lliura, amb els accessos i la
+      documentació.
     </p>
     <p>
-      Prioritzem el programari lliure quan encaixa, perquè el pots revisar i canviar de mans. I si
-      l’acord ho permet, publiquem parts del que fem perquè serveixin a algú més.
+      Prioritzem el programari lliure quan encaixa, perquè el pots revisar i canviar de mans.
       <a href="https://github.com/compila-cat">Som a GitHub</a>.
     </p>
   </Bloc>
@@ -95,7 +93,7 @@ const preguntes = [
   <Bloc titol="La IA">
     <p>
       Ens ajuda a fer prototips, escriure proves i explorar opcions. No decideix qui pot veure les
-      teves dades ni publica canvis pel seu compte. D’això en respon una persona amb qui pots parlar.
+      teves dades ni publica canvis pel seu compte: d’això en respon una persona.
     </p>
     <p>
       Si ja has fet una part amb IA, no la llencis. <a href="/serveis/revisio-apps-ia/"
@@ -107,7 +105,6 @@ const preguntes = [
   <Bloc titol="La qualitat">
     <p>
       Preferim una eina petita que l’equip fa servir cada dia que una de gran que ningú sap canviar.
-      Per això fem poques coses alhora, les provem i deixem escrit per què són com són.
     </p>
   </Bloc>
 
