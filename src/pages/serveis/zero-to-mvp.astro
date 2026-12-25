@@ -1,6 +1,7 @@
 ---
 import Bloc from "../../components/Bloc.astro";
 import Escena from "../../components/Escena.astro";
+import { mostres } from "../../data/mostres";
 import Servei from "../../layouts/Servei.astro";
 
 const retall = [
@@ -51,6 +52,15 @@ const retall = [
         ))
       }
     </div>
+    <p>
+      La primera pila es pot provar: troba un taller amb places i reserva’l. No hi ha res més, i
+      la llista del que hem deixat fora també hi és.
+    </p>
+    <p>
+      <a class="enllac" href={mostres.tallers.href} rel="noreferrer" target="_blank">
+        Obre la primera versió de {mostres.tallers.nom}
+      </a>
+    </p>
   </Bloc>
 
   <Bloc titol="On ajuda la IA i on no n’hi ha prou">

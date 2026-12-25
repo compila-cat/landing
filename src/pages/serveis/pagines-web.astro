@@ -2,6 +2,7 @@
 import Bloc from "../../components/Bloc.astro";
 import Escena from "../../components/Escena.astro";
 import Preguntes from "../../components/Preguntes.astro";
+import { mostres } from "../../data/mostres";
 import Servei from "../../layouts/Servei.astro";
 
 const preguntes = [
@@ -47,6 +48,15 @@ const preguntes = [
       <dt>Fitxers senzills</dt>
       <dd>Són pàgines estàtiques, sense cap base de dades que calgui vigilar.</dd>
     </dl>
+    <p>
+      I una d’inventada, amb activitats i preus: el web d’un rocòdrom. Activa-hi «Mira-ho com qui
+      hi treballa» i canvia un preu tu mateix.
+    </p>
+    <p>
+      <a class="enllac" href={mostres.centre.href} rel="noreferrer" target="_blank">
+        Obre el web de {mostres.centre.nom}
+      </a>
+    </p>
   </Bloc>
 
   <Bloc titol="Què et quedes">

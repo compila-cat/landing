@@ -251,9 +251,10 @@ html:not(.is-moving) .beat { background: var(--carbo); }
 .cta a:hover, .cta a:focus-visible { color: var(--marfil); background: var(--carbo); }
 
 .projects { display: grid; grid-template-columns: 1fr 1fr; gap: clamp(48px, 5vw, 96px) 20px; padding: var(--section) var(--gutter); background: var(--marfil); }
-.projects article:first-child { grid-column: 1 / -1; display: grid; grid-template-columns: 8fr 4fr; gap: 28px clamp(28px, 4vw, 72px); align-items: end; }
-.projects article:not(:first-child) > div:last-child { margin-top: 24px; }
-.projects article:not(:first-child) h2 { font-size: clamp(1.75rem, 2.8vw, 3.25rem); }
+/* El primer va gran. Si l'últim es quedaria sol a la fila, també. */
+.projects article:is(:first-child, :last-child:nth-child(even)) { grid-column: 1 / -1; display: grid; grid-template-columns: 8fr 4fr; gap: 28px clamp(28px, 4vw, 72px); align-items: end; }
+.projects article:not(:first-child, :last-child:nth-child(even)) > div:last-child { margin-top: 24px; }
+.projects article:not(:first-child, :last-child:nth-child(even)) h2 { font-size: clamp(1.75rem, 2.8vw, 3.25rem); }
 .projects img { width: 100%; border-radius: var(--radius); }
 .projects h2 { font-size: clamp(2.25rem, 4vw, 4.5rem); font-weight: 500; letter-spacing: -0.055em; }
 /* L'enllaç del projecte va sol: ha de fer com a mínim 44px d'alt per tocar-lo amb el dit. */
@@ -513,7 +514,7 @@ html:not(.has-gl) .contact { background: var(--carbo); }
   .menu a[aria-current] { color: var(--vermello); }
   /* A la portada hi ha el botó de contacte; després, el menú, que també el porta. */
   .on-story:not(.is-leaving) .menu, html:not(.on-story) .header-contact, .is-leaving .header-contact { display: none; }
-  .page-hero.has-tiles, .includes, .includes ul, .projects, .projects article:first-child, .footer-row { grid-template-columns: 1fr; }
+  .page-hero.has-tiles, .includes, .includes ul, .projects, .projects article:is(:first-child, :last-child:nth-child(even)), .footer-row { grid-template-columns: 1fr; }
   .page-hero { min-height: 62vh; }
   .page-hero h1, .photo-hero h1 { font-size: clamp(2.5rem, 11.6vw, 5rem); }
   .page-hero.has-tiles { padding-top: 112px; }
