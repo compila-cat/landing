@@ -1,6 +1,7 @@
 ---
 import Bloc from "../../components/Bloc.astro";
 import Escena from "../../components/Escena.astro";
+import { mostres } from "../../data/mostres";
 import Servei from "../../layouts/Servei.astro";
 
 const mirades = [
@@ -47,6 +48,15 @@ const mirades = [
         }
       </tbody>
     </table>
+    <p>
+      Aquest exemple es pot provar. Entra-hi com a magatzem, oficina o direcció i mira què hi troba
+      cadascú.
+    </p>
+    <p>
+      <a class="enllac" href={mostres.comandes.href} rel="noreferrer" target="_blank">
+        Obre l’eina de comandes de {mostres.comandes.nom}
+      </a>
+    </p>
   </Bloc>
 
   <Bloc titol="Queda’t amb el full si…">
